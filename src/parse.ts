@@ -1,5 +1,5 @@
 import { Either, error, isOk, ok } from "./either";
-import { none, some } from "./option";
+import { none, Option, some } from "./option";
 import type {
   BinaryName,
   SemanticVersion,
@@ -40,6 +40,23 @@ export function parseToken(value: string): Either<string> {
     return error(["expected input.token to be non-empty"]);
   }
   return ok(value);
+}
+
+/**
+ * Parse the optional checksum-manifest input. The value is an asset file
+ * name, so it must not contain path separators, whitespace, or be a dot
+ * entry.
+ */
+export function parseChecksumManifest(value: string): Either<Option<string>> {
+  if (value.length === 0) {
+    return ok(none());
+  }
+  if (value === "." || value === ".." || !/^[A-Za-z0-9._-]+$/.test(value)) {
+    return error([
+      `input.checksum-manifest must be an asset file name, got '${value}'`,
+    ]);
+  }
+  return ok(some(value));
 }
 
 function parseTargetReleaseVersion(value: string): Either<TargetRelease> {

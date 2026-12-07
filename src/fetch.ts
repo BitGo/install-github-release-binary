@@ -1,5 +1,5 @@
 import type { Octokit } from "./octokit";
-import { isEqual, isSome, none, Option, some } from "./option";
+import { isNone, isSome, none, Option, some } from "./option";
 import { stripTargetTriple } from "./platform";
 import type { TargetDuple } from "./types";
 
@@ -13,77 +13,109 @@ import {
   BinaryName,
 } from "./types";
 
-type Commit = {
-  sha: Sha1Hash;
+type GitRefObject = {
+  type: string;
+  sha: string;
 };
 
 // This type is only exported for testing.
-export type Tag = {
-  name: SemanticVersion;
-  commit: Commit;
+export type TagCandidate = {
+  ref: string;
+  commitSha: Sha1Hash;
 };
 
-export type TagsResponse = ReadonlyArray<Tag>;
-
-function containsExactTag(
-  tags: readonly SemanticVersion[] | undefined,
-): ExactSemanticVersion | undefined {
-  if (tags === undefined) {
-    return undefined;
+/**
+ * The ref prefix that can contain the exact release tag for a pointer tag.
+ *
+ * Pointer tags resolve to the commit of their most recent release, but the
+ * exact tag name is unrelated to the pointer name: `v7` may point at
+ * `v7.24.3`, and `v7-beta` may point at `v7.25.0-beta.1`. Narrowing to the
+ * pointer's numeric major (and minor, when present) keeps the request small
+ * without assuming the exact tag is stable.
+ */
+export function exactTagPrefix(target: SemanticVersion): string {
+  const match = /^v(0|[1-9]\d*)(?:\.(0|[1-9]\d*))?/.exec(target);
+  const major = match?.[1];
+  if (major === undefined) {
+    throw new Error(`Expected a semantic version tag, got ${target}`);
   }
-  return tags.find(isExactSemanticVersion);
+  const minor = match?.[2];
+  if (minor === undefined) {
+    return `tags/v${major}.`;
+  }
+  return `tags/v${major}.${minor}.`;
 }
 
-// This function is only exported for testing.
-export function semanticVersionTagReducer(
-  givenTag: SemanticVersion,
-): (tag: Tag) => Option<ExactSemanticVersion> {
-  const versionsBySha: Record<Sha1Hash, SemanticVersion[]> = {};
-  let givenTagSha: Option<Sha1Hash> = none();
+/**
+ * Select the exact semantic version tag pointing at `pointerSha`.
+ *
+ * When more than one exact tag points at the same commit, the
+ * lexicographically smallest wins so the choice is stable across runs.
+ */
+export function selectExactTagForCommit(
+  candidates: ReadonlyArray<TagCandidate>,
+  pointerSha: Sha1Hash,
+): Option<ExactSemanticVersion> {
+  const matches = candidates
+    .filter((candidate) => candidate.commitSha === pointerSha)
+    .map((candidate) => candidate.ref.replace(/^refs\/tags\//, ""))
+    .filter(isExactSemanticVersion)
+    .sort();
 
-  // Conditions for an exact match are -- we know both the:
-  //
-  // - sha that the given tag points to
-  // - exact version tag matching that sha
-  //
-  // These can be found in either order.
-  return function reducer(tag: Tag): Option<ExactSemanticVersion> {
-    const sha = tag.commit.sha;
-    const version = tag.name;
+  const [first] = matches;
+  return first === undefined ? none() : some(first);
+}
 
-    // If we found the sha the given tag points to
-    if (version === givenTag) {
-      givenTagSha = some(sha);
-      // check if we already knew the exact version tag matching that sha
-      const maybeExactTag = containsExactTag(versionsBySha[sha]);
-      if (maybeExactTag !== undefined) {
-        return some(maybeExactTag);
-      }
-    }
-
-    // If we're not looking at the given tag, and we're not looking
-    // at an exact version, this data is of no use to us.
-    if (!isExactSemanticVersion(version)) {
-      return none();
-    }
-
-    // It is possible that we know the sha for the given tag,
-    // we're just looking for exact version tag matching that sha.
-    if (isEqual(givenTagSha, sha)) {
-      return some(version);
-    }
-
-    // Otherwise, record this map of sha -> exact version tag
-    // so we can find it when we know the sha of the given tag.
-    const associatedVersions = versionsBySha[sha];
-    if (associatedVersions === undefined) {
-      versionsBySha[sha] = [version];
-    } else {
-      associatedVersions.push(version);
-    }
-
+async function peelToCommitSha(
+  octokit: Octokit,
+  slug: RepositorySlug,
+  object: GitRefObject,
+): Promise<Option<Sha1Hash>> {
+  if (object.type === "commit") {
+    return some(object.sha as Sha1Hash);
+  }
+  if (object.type !== "tag") {
     return none();
-  };
+  }
+
+  const tag = await octokit.rest.git.getTag({
+    owner: slug.owner,
+    repo: slug.repository,
+    tag_sha: object.sha,
+  });
+  if (tag.data.object.type === "commit") {
+    return some(tag.data.object.sha as Sha1Hash);
+  }
+  return none();
+}
+
+async function listTagCandidates(
+  octokit: Octokit,
+  slug: RepositorySlug,
+  prefix: string,
+): Promise<TagCandidate[]> {
+  // The matching-refs endpoint is not paginated: it returns every ref that
+  // shares the prefix in a single response.
+  const response = await octokit.rest.git.listMatchingRefs({
+    owner: slug.owner,
+    repo: slug.repository,
+    ref: prefix,
+  });
+
+  const candidates: TagCandidate[] = [];
+  for (const ref of response.data) {
+    const name = ref.ref.slice("refs/tags/".length);
+    // Peeling an annotated tag costs a second request, so only exact release
+    // tags are worth resolving.
+    if (!isExactSemanticVersion(name)) {
+      continue;
+    }
+    const commitSha = await peelToCommitSha(octokit, slug, ref.object);
+    if (isSome(commitSha)) {
+      candidates.push({ ref: ref.ref, commitSha: commitSha.value });
+    }
+  }
+  return candidates;
 }
 
 // Find the exact semantic version tag that this tag maps to.
@@ -99,32 +131,36 @@ export async function findExactSemanticVersionTag(
     return target;
   }
 
-  const reducer = semanticVersionTagReducer(target);
-
-  for await (const response of octokit.paginate.iterator(
-    octokit.rest.repos.listTags,
-    {
-      owner: slug.owner,
-      repo: slug.repository,
-      per_page: 100,
-    },
-  )) {
-    // NOTE: we are not parsing here, so this is an unlawful type cast
-    for (const tag of response.data as unknown as TagsResponse) {
-      const maybeExactTag = reducer(tag);
-      if (isSome(maybeExactTag)) {
-        return maybeExactTag.value;
-      }
-    }
+  const pointer = await octokit.rest.git.getRef({
+    owner: slug.owner,
+    repo: slug.repository,
+    ref: `tags/${target}`,
+  });
+  const pointerSha = await peelToCommitSha(octokit, slug, pointer.data.object);
+  if (isNone(pointerSha)) {
+    throw new Error(
+      `Expected tag ${target} in ${slug.owner}/${slug.repository} to point at a commit`,
+    );
   }
 
-  throw new Error(
-    `Expected to find an exact semantic version tag matching ${target} for ${slug.owner}/${slug.repository}`,
+  const candidates = await listTagCandidates(
+    octokit,
+    slug,
+    exactTagPrefix(target),
   );
+  const exactTag = selectExactTagForCommit(candidates, pointerSha.value);
+  if (isNone(exactTag)) {
+    throw new Error(
+      `Expected to find an exact semantic version tag matching ${target} for ${slug.owner}/${slug.repository}`,
+    );
+  }
+
+  return exactTag.value;
 }
 
 type ReleaseAssetMetadata = {
   binaryName: Option<string>;
+  assetName: string;
   url: string;
 };
 
@@ -161,14 +197,20 @@ export function findMatchingReleaseAssetMetadata(
     const asset = releaseMetadata.data.assets.find((asset) => {
       // Check for label match
       if (typeof asset.label === "string") {
-        if (asset.label === targetLabelTraditional || asset.label === targetLabelDuple) {
+        if (
+          asset.label === targetLabelTraditional ||
+          asset.label === targetLabelDuple
+        ) {
           return true;
         }
       }
 
       // Check for name match
       if (typeof asset.name === "string") {
-        if (asset.name === targetLabelTraditional || asset.name === targetLabelDuple) {
+        if (
+          asset.name === targetLabelTraditional ||
+          asset.name === targetLabelDuple
+        ) {
           return true;
         }
       }
@@ -182,8 +224,16 @@ export function findMatchingReleaseAssetMetadata(
       );
     }
 
+    const assetName = asset.name ?? asset.label;
+    if (assetName === undefined || assetName === null) {
+      throw new Error(
+        `Expected asset in release ${slug.owner}/${slug.repository}@${tag} to have a name or label`,
+      );
+    }
+
     return {
       binaryName: binaryName,
+      assetName,
       url: asset.url,
     };
   }
@@ -196,14 +246,20 @@ export function findMatchingReleaseAssetMetadata(
   const matchingAssets = releaseMetadata.data.assets.filter((asset) => {
     // Check label match
     if (typeof asset.label === "string") {
-      if (asset.label.endsWith(targetTriple) || asset.label.endsWith(targetDuple)) {
+      if (
+        asset.label.endsWith(targetTriple) ||
+        asset.label.endsWith(targetDuple)
+      ) {
         return true;
       }
     }
 
     // Check name match
     if (typeof asset.name === "string") {
-      if (asset.name.endsWith(targetTriple) || asset.name.endsWith(targetDuple)) {
+      if (
+        asset.name.endsWith(targetTriple) ||
+        asset.name.endsWith(targetDuple)
+      ) {
         return true;
       }
     }
@@ -226,8 +282,10 @@ To resolve, specify the desired binary with the target format ${slug.owner}/${sl
 
   // Determine which field matched to use for stripping the target triple
   let matchField: string;
-  if (typeof asset.label === "string" &&
-      (asset.label.endsWith(targetTriple) || asset.label.endsWith(targetDuple))) {
+  if (
+    typeof asset.label === "string" &&
+    (asset.label.endsWith(targetTriple) || asset.label.endsWith(targetDuple))
+  ) {
     matchField = asset.label;
   } else {
     matchField = asset.name!;
@@ -236,31 +294,19 @@ To resolve, specify the desired binary with the target format ${slug.owner}/${sl
   const targetName = stripTargetTriple(matchField);
   return {
     binaryName: targetName,
+    assetName: asset.name ?? matchField,
     url: asset.url,
   };
 }
 
-export async function fetchReleaseAssetMetadataFromTag(
+export async function fetchReleaseMetadata(
   octokit: Octokit,
   slug: RepositorySlug,
-  binaryName: Option<BinaryName>,
   tag: ExactSemanticVersion,
-  targetTriple: TargetTriple,
-  targetDuple: TargetDuple,
-): Promise<ReleaseAssetMetadata> {
-  // Maintainer's note: this impure function call makes this function difficult to test.
-  const releaseMetadata = await octokit.rest.repos.getReleaseByTag({
+): Promise<ReleaseMetadataResponse> {
+  return octokit.rest.repos.getReleaseByTag({
     owner: slug.owner,
     repo: slug.repository,
     tag,
   });
-
-  return findMatchingReleaseAssetMetadata(
-    releaseMetadata,
-    slug,
-    binaryName,
-    tag,
-    targetTriple,
-    targetDuple,
-  );
 }

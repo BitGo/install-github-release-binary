@@ -6,7 +6,11 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __commonJS = (cb, mod) => function __require() {
-  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  try {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  } catch (e) {
+    throw mod = 0, e;
+  }
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -61,7 +65,7 @@ var require_utils = __commonJS({
 var require_command = __commonJS({
   "node_modules/@actions/core/lib/command.js"(exports2) {
     "use strict";
-    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
+    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       var desc = Object.getOwnPropertyDescriptor(m, k);
       if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
@@ -70,13 +74,13 @@ var require_command = __commonJS({
         } };
       }
       Object.defineProperty(o, k2, desc);
-    } : function(o, m, k, k2) {
+    }) : (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       o[k2] = m[k];
-    });
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? function(o, v) {
+    }));
+    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
       Object.defineProperty(o, "default", { enumerable: true, value: v });
-    } : function(o, v) {
+    }) : function(o, v) {
       o["default"] = v;
     });
     var __importStar = exports2 && exports2.__importStar || function(mod) {
@@ -90,11 +94,11 @@ var require_command = __commonJS({
     };
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.issue = exports2.issueCommand = void 0;
-    var os = __importStar(require("os"));
+    var os2 = __importStar(require("os"));
     var utils_1 = require_utils();
     function issueCommand(command, properties, message) {
       const cmd = new Command(command, properties, message);
-      process.stdout.write(cmd.toString() + os.EOL);
+      process.stdout.write(cmd.toString() + os2.EOL);
     }
     exports2.issueCommand = issueCommand;
     function issue(name, message = "") {
@@ -147,7 +151,7 @@ var require_command = __commonJS({
 var require_file_command = __commonJS({
   "node_modules/@actions/core/lib/file-command.js"(exports2) {
     "use strict";
-    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
+    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       var desc = Object.getOwnPropertyDescriptor(m, k);
       if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
@@ -156,13 +160,13 @@ var require_file_command = __commonJS({
         } };
       }
       Object.defineProperty(o, k2, desc);
-    } : function(o, m, k, k2) {
+    }) : (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       o[k2] = m[k];
-    });
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? function(o, v) {
+    }));
+    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
       Object.defineProperty(o, "default", { enumerable: true, value: v });
-    } : function(o, v) {
+    }) : function(o, v) {
       o["default"] = v;
     });
     var __importStar = exports2 && exports2.__importStar || function(mod) {
@@ -178,7 +182,7 @@ var require_file_command = __commonJS({
     exports2.prepareKeyValueMessage = exports2.issueFileCommand = void 0;
     var crypto = __importStar(require("crypto"));
     var fs2 = __importStar(require("fs"));
-    var os = __importStar(require("os"));
+    var os2 = __importStar(require("os"));
     var utils_1 = require_utils();
     function issueFileCommand(command, message) {
       const filePath = process.env[`GITHUB_${command}`];
@@ -188,7 +192,7 @@ var require_file_command = __commonJS({
       if (!fs2.existsSync(filePath)) {
         throw new Error(`Missing file at path: ${filePath}`);
       }
-      fs2.appendFileSync(filePath, `${(0, utils_1.toCommandValue)(message)}${os.EOL}`, {
+      fs2.appendFileSync(filePath, `${(0, utils_1.toCommandValue)(message)}${os2.EOL}`, {
         encoding: "utf8"
       });
     }
@@ -202,7 +206,7 @@ var require_file_command = __commonJS({
       if (convertedValue.includes(delimiter)) {
         throw new Error(`Unexpected input: value should not contain the delimiter "${delimiter}"`);
       }
-      return `${key}<<${delimiter}${os.EOL}${convertedValue}${os.EOL}${delimiter}`;
+      return `${key}<<${delimiter}${os2.EOL}${convertedValue}${os2.EOL}${delimiter}`;
     }
     exports2.prepareKeyValueMessage = prepareKeyValueMessage;
   }
@@ -380,7 +384,7 @@ var require_tunnel = __commonJS({
         connectOptions.headers = connectOptions.headers || {};
         connectOptions.headers["Proxy-Authorization"] = "Basic " + new Buffer(connectOptions.proxyAuth).toString("base64");
       }
-      debug2("making CONNECT request");
+      debug("making CONNECT request");
       var connectReq = self2.request(connectOptions);
       connectReq.useChunkedEncodingByDefault = false;
       connectReq.once("response", onResponse);
@@ -400,7 +404,7 @@ var require_tunnel = __commonJS({
         connectReq.removeAllListeners();
         socket.removeAllListeners();
         if (res.statusCode !== 200) {
-          debug2(
+          debug(
             "tunneling socket could not be established, statusCode=%d",
             res.statusCode
           );
@@ -412,7 +416,7 @@ var require_tunnel = __commonJS({
           return;
         }
         if (head.length > 0) {
-          debug2("got illegal response body from proxy");
+          debug("got illegal response body from proxy");
           socket.destroy();
           var error3 = new Error("got illegal response body from proxy");
           error3.code = "ECONNRESET";
@@ -420,13 +424,13 @@ var require_tunnel = __commonJS({
           self2.removeSocket(placeholder);
           return;
         }
-        debug2("tunneling connection has established");
+        debug("tunneling connection has established");
         self2.sockets[self2.sockets.indexOf(placeholder)] = socket;
         return cb(socket);
       }
       function onError(cause) {
         connectReq.removeAllListeners();
-        debug2(
+        debug(
           "tunneling socket could not be established, cause=%s\n",
           cause.message,
           cause.stack
@@ -488,9 +492,9 @@ var require_tunnel = __commonJS({
       }
       return target;
     }
-    var debug2;
+    var debug;
     if (process.env.NODE_DEBUG && /\btunnel\b/.test(process.env.NODE_DEBUG)) {
-      debug2 = function() {
+      debug = function() {
         var args = Array.prototype.slice.call(arguments);
         if (typeof args[0] === "string") {
           args[0] = "TUNNEL: " + args[0];
@@ -500,10 +504,10 @@ var require_tunnel = __commonJS({
         console.error.apply(console, args);
       };
     } else {
-      debug2 = function() {
+      debug = function() {
       };
     }
-    exports2.debug = debug2;
+    exports2.debug = debug;
   }
 });
 
@@ -518,18 +522,18 @@ var require_tunnel2 = __commonJS({
 var require_lib = __commonJS({
   "node_modules/@actions/http-client/lib/index.js"(exports2) {
     "use strict";
-    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
+    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       Object.defineProperty(o, k2, { enumerable: true, get: function() {
         return m[k];
       } });
-    } : function(o, m, k, k2) {
+    }) : (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       o[k2] = m[k];
-    });
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? function(o, v) {
+    }));
+    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
       Object.defineProperty(o, "default", { enumerable: true, value: v });
-    } : function(o, v) {
+    }) : function(o, v) {
       o["default"] = v;
     });
     var __importStar = exports2 && exports2.__importStar || function(mod) {
@@ -1602,7 +1606,7 @@ var require_summary = __commonJS({
 var require_path_utils = __commonJS({
   "node_modules/@actions/core/lib/path-utils.js"(exports2) {
     "use strict";
-    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
+    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       var desc = Object.getOwnPropertyDescriptor(m, k);
       if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
@@ -1611,13 +1615,13 @@ var require_path_utils = __commonJS({
         } };
       }
       Object.defineProperty(o, k2, desc);
-    } : function(o, m, k, k2) {
+    }) : (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       o[k2] = m[k];
-    });
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? function(o, v) {
+    }));
+    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
       Object.defineProperty(o, "default", { enumerable: true, value: v });
-    } : function(o, v) {
+    }) : function(o, v) {
       o["default"] = v;
     });
     var __importStar = exports2 && exports2.__importStar || function(mod) {
@@ -1631,7 +1635,7 @@ var require_path_utils = __commonJS({
     };
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.toPlatformPath = exports2.toWin32Path = exports2.toPosixPath = void 0;
-    var path2 = __importStar(require("path"));
+    var path3 = __importStar(require("path"));
     function toPosixPath(pth) {
       return pth.replace(/[\\]/g, "/");
     }
@@ -1641,7 +1645,7 @@ var require_path_utils = __commonJS({
     }
     exports2.toWin32Path = toWin32Path;
     function toPlatformPath(pth) {
-      return pth.replace(/[/\\]/g, path2.sep);
+      return pth.replace(/[/\\]/g, path3.sep);
     }
     exports2.toPlatformPath = toPlatformPath;
   }
@@ -1651,18 +1655,18 @@ var require_path_utils = __commonJS({
 var require_io_util = __commonJS({
   "node_modules/@actions/io/lib/io-util.js"(exports2) {
     "use strict";
-    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
+    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       Object.defineProperty(o, k2, { enumerable: true, get: function() {
         return m[k];
       } });
-    } : function(o, m, k, k2) {
+    }) : (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       o[k2] = m[k];
-    });
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? function(o, v) {
+    }));
+    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
       Object.defineProperty(o, "default", { enumerable: true, value: v });
-    } : function(o, v) {
+    }) : function(o, v) {
       o["default"] = v;
     });
     var __importStar = exports2 && exports2.__importStar || function(mod) {
@@ -1705,7 +1709,7 @@ var require_io_util = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.getCmdPath = exports2.tryGetExecutablePath = exports2.isRooted = exports2.isDirectory = exports2.exists = exports2.IS_WINDOWS = exports2.unlink = exports2.symlink = exports2.stat = exports2.rmdir = exports2.rename = exports2.readlink = exports2.readdir = exports2.mkdir = exports2.lstat = exports2.copyFile = exports2.chmod = void 0;
     var fs2 = __importStar(require("fs"));
-    var path2 = __importStar(require("path"));
+    var path3 = __importStar(require("path"));
     _a = fs2.promises, exports2.chmod = _a.chmod, exports2.copyFile = _a.copyFile, exports2.lstat = _a.lstat, exports2.mkdir = _a.mkdir, exports2.readdir = _a.readdir, exports2.readlink = _a.readlink, exports2.rename = _a.rename, exports2.rmdir = _a.rmdir, exports2.stat = _a.stat, exports2.symlink = _a.symlink, exports2.unlink = _a.unlink;
     exports2.IS_WINDOWS = process.platform === "win32";
     function exists(fsPath) {
@@ -1752,7 +1756,7 @@ var require_io_util = __commonJS({
         }
         if (stats && stats.isFile()) {
           if (exports2.IS_WINDOWS) {
-            const upperExt = path2.extname(filePath).toUpperCase();
+            const upperExt = path3.extname(filePath).toUpperCase();
             if (extensions.some((validExt) => validExt.toUpperCase() === upperExt)) {
               return filePath;
             }
@@ -1776,11 +1780,11 @@ var require_io_util = __commonJS({
           if (stats && stats.isFile()) {
             if (exports2.IS_WINDOWS) {
               try {
-                const directory = path2.dirname(filePath);
-                const upperName = path2.basename(filePath).toUpperCase();
+                const directory = path3.dirname(filePath);
+                const upperName = path3.basename(filePath).toUpperCase();
                 for (const actualName of yield exports2.readdir(directory)) {
                   if (upperName === actualName.toUpperCase()) {
-                    filePath = path2.join(directory, actualName);
+                    filePath = path3.join(directory, actualName);
                     break;
                   }
                 }
@@ -1822,18 +1826,18 @@ var require_io_util = __commonJS({
 var require_io = __commonJS({
   "node_modules/@actions/io/lib/io.js"(exports2) {
     "use strict";
-    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
+    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       Object.defineProperty(o, k2, { enumerable: true, get: function() {
         return m[k];
       } });
-    } : function(o, m, k, k2) {
+    }) : (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       o[k2] = m[k];
-    });
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? function(o, v) {
+    }));
+    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
       Object.defineProperty(o, "default", { enumerable: true, value: v });
-    } : function(o, v) {
+    }) : function(o, v) {
       o["default"] = v;
     });
     var __importStar = exports2 && exports2.__importStar || function(mod) {
@@ -1876,7 +1880,7 @@ var require_io = __commonJS({
     exports2.findInPath = exports2.which = exports2.mkdirP = exports2.rmRF = exports2.mv = exports2.cp = void 0;
     var assert_1 = require("assert");
     var childProcess = __importStar(require("child_process"));
-    var path2 = __importStar(require("path"));
+    var path3 = __importStar(require("path"));
     var util_1 = require("util");
     var ioUtil = __importStar(require_io_util());
     var exec = util_1.promisify(childProcess.exec);
@@ -1888,7 +1892,7 @@ var require_io = __commonJS({
         if (destStat && destStat.isFile() && !force) {
           return;
         }
-        const newDest = destStat && destStat.isDirectory() && copySourceDirectory ? path2.join(dest, path2.basename(source)) : dest;
+        const newDest = destStat && destStat.isDirectory() && copySourceDirectory ? path3.join(dest, path3.basename(source)) : dest;
         if (!(yield ioUtil.exists(source))) {
           throw new Error(`no such file or directory: ${source}`);
         }
@@ -1900,7 +1904,7 @@ var require_io = __commonJS({
             yield cpDirRecursive(source, newDest, 0, force);
           }
         } else {
-          if (path2.relative(source, newDest) === "") {
+          if (path3.relative(source, newDest) === "") {
             throw new Error(`'${newDest}' and '${source}' are the same file`);
           }
           yield copyFile(source, newDest, force);
@@ -1913,7 +1917,7 @@ var require_io = __commonJS({
         if (yield ioUtil.exists(dest)) {
           let destExists = true;
           if (yield ioUtil.isDirectory(dest)) {
-            dest = path2.join(dest, path2.basename(source));
+            dest = path3.join(dest, path3.basename(source));
             destExists = yield ioUtil.exists(dest);
           }
           if (destExists) {
@@ -1924,7 +1928,7 @@ var require_io = __commonJS({
             }
           }
         }
-        yield mkdirP(path2.dirname(dest));
+        yield mkdirP(path3.dirname(dest));
         yield ioUtil.rename(source, dest);
       });
     }
@@ -2012,7 +2016,7 @@ var require_io = __commonJS({
         }
         const extensions = [];
         if (ioUtil.IS_WINDOWS && process.env["PATHEXT"]) {
-          for (const extension of process.env["PATHEXT"].split(path2.delimiter)) {
+          for (const extension of process.env["PATHEXT"].split(path3.delimiter)) {
             if (extension) {
               extensions.push(extension);
             }
@@ -2025,12 +2029,12 @@ var require_io = __commonJS({
           }
           return [];
         }
-        if (tool.includes(path2.sep)) {
+        if (tool.includes(path3.sep)) {
           return [];
         }
         const directories = [];
         if (process.env.PATH) {
-          for (const p of process.env.PATH.split(path2.delimiter)) {
+          for (const p of process.env.PATH.split(path3.delimiter)) {
             if (p) {
               directories.push(p);
             }
@@ -2038,7 +2042,7 @@ var require_io = __commonJS({
         }
         const matches = [];
         for (const directory of directories) {
-          const filePath = yield ioUtil.tryGetExecutablePath(path2.join(directory, tool), extensions);
+          const filePath = yield ioUtil.tryGetExecutablePath(path3.join(directory, tool), extensions);
           if (filePath) {
             matches.push(filePath);
           }
@@ -2099,18 +2103,18 @@ var require_io = __commonJS({
 var require_toolrunner = __commonJS({
   "node_modules/@actions/exec/lib/toolrunner.js"(exports2) {
     "use strict";
-    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
+    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       Object.defineProperty(o, k2, { enumerable: true, get: function() {
         return m[k];
       } });
-    } : function(o, m, k, k2) {
+    }) : (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       o[k2] = m[k];
-    });
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? function(o, v) {
+    }));
+    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
       Object.defineProperty(o, "default", { enumerable: true, value: v });
-    } : function(o, v) {
+    }) : function(o, v) {
       o["default"] = v;
     });
     var __importStar = exports2 && exports2.__importStar || function(mod) {
@@ -2151,10 +2155,10 @@ var require_toolrunner = __commonJS({
     };
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.argStringToArray = exports2.ToolRunner = void 0;
-    var os = __importStar(require("os"));
+    var os2 = __importStar(require("os"));
     var events = __importStar(require("events"));
     var child = __importStar(require("child_process"));
-    var path2 = __importStar(require("path"));
+    var path3 = __importStar(require("path"));
     var io = __importStar(require_io());
     var ioUtil = __importStar(require_io_util());
     var timers_1 = require("timers");
@@ -2206,12 +2210,12 @@ var require_toolrunner = __commonJS({
       _processLineBuffer(data, strBuffer, onLine) {
         try {
           let s = strBuffer + data.toString();
-          let n = s.indexOf(os.EOL);
+          let n = s.indexOf(os2.EOL);
           while (n > -1) {
             const line = s.substring(0, n);
             onLine(line);
-            s = s.substring(n + os.EOL.length);
-            n = s.indexOf(os.EOL);
+            s = s.substring(n + os2.EOL.length);
+            n = s.indexOf(os2.EOL);
           }
           return s;
         } catch (err) {
@@ -2369,7 +2373,7 @@ var require_toolrunner = __commonJS({
       exec() {
         return __awaiter(this, void 0, void 0, function* () {
           if (!ioUtil.isRooted(this.toolPath) && (this.toolPath.includes("/") || IS_WINDOWS && this.toolPath.includes("\\"))) {
-            this.toolPath = path2.resolve(process.cwd(), this.options.cwd || process.cwd(), this.toolPath);
+            this.toolPath = path3.resolve(process.cwd(), this.options.cwd || process.cwd(), this.toolPath);
           }
           this.toolPath = yield io.which(this.toolPath, true);
           return new Promise((resolve, reject) => __awaiter(this, void 0, void 0, function* () {
@@ -2380,7 +2384,7 @@ var require_toolrunner = __commonJS({
             }
             const optionsNonNull = this._cloneExecOptions(this.options);
             if (!optionsNonNull.silent && optionsNonNull.outStream) {
-              optionsNonNull.outStream.write(this._getCommandString(optionsNonNull) + os.EOL);
+              optionsNonNull.outStream.write(this._getCommandString(optionsNonNull) + os2.EOL);
             }
             const state = new ExecState(optionsNonNull, this.toolPath);
             state.on("debug", (message) => {
@@ -2583,18 +2587,18 @@ var require_toolrunner = __commonJS({
 var require_exec = __commonJS({
   "node_modules/@actions/exec/lib/exec.js"(exports2) {
     "use strict";
-    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
+    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       Object.defineProperty(o, k2, { enumerable: true, get: function() {
         return m[k];
       } });
-    } : function(o, m, k, k2) {
+    }) : (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       o[k2] = m[k];
-    });
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? function(o, v) {
+    }));
+    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
       Object.defineProperty(o, "default", { enumerable: true, value: v });
-    } : function(o, v) {
+    }) : function(o, v) {
       o["default"] = v;
     });
     var __importStar = exports2 && exports2.__importStar || function(mod) {
@@ -2690,7 +2694,7 @@ var require_exec = __commonJS({
 var require_platform = __commonJS({
   "node_modules/@actions/core/lib/platform.js"(exports2) {
     "use strict";
-    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
+    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       var desc = Object.getOwnPropertyDescriptor(m, k);
       if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
@@ -2699,13 +2703,13 @@ var require_platform = __commonJS({
         } };
       }
       Object.defineProperty(o, k2, desc);
-    } : function(o, m, k, k2) {
+    }) : (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       o[k2] = m[k];
-    });
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? function(o, v) {
+    }));
+    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
       Object.defineProperty(o, "default", { enumerable: true, value: v });
-    } : function(o, v) {
+    }) : function(o, v) {
       o["default"] = v;
     });
     var __importStar = exports2 && exports2.__importStar || function(mod) {
@@ -2809,7 +2813,7 @@ var require_platform = __commonJS({
 var require_core = __commonJS({
   "node_modules/@actions/core/lib/core.js"(exports2) {
     "use strict";
-    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
+    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       var desc = Object.getOwnPropertyDescriptor(m, k);
       if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
@@ -2818,13 +2822,13 @@ var require_core = __commonJS({
         } };
       }
       Object.defineProperty(o, k2, desc);
-    } : function(o, m, k, k2) {
+    }) : (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       o[k2] = m[k];
-    });
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? function(o, v) {
+    }));
+    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
       Object.defineProperty(o, "default", { enumerable: true, value: v });
-    } : function(o, v) {
+    }) : function(o, v) {
       o["default"] = v;
     });
     var __importStar = exports2 && exports2.__importStar || function(mod) {
@@ -2868,8 +2872,8 @@ var require_core = __commonJS({
     var command_1 = require_command();
     var file_command_1 = require_file_command();
     var utils_1 = require_utils();
-    var os = __importStar(require("os"));
-    var path2 = __importStar(require("path"));
+    var os2 = __importStar(require("os"));
+    var path3 = __importStar(require("path"));
     var oidc_utils_1 = require_oidc_utils();
     var ExitCode;
     (function(ExitCode2) {
@@ -2897,7 +2901,7 @@ var require_core = __commonJS({
       } else {
         (0, command_1.issueCommand)("add-path", {}, inputPath);
       }
-      process.env["PATH"] = `${inputPath}${path2.delimiter}${process.env["PATH"]}`;
+      process.env["PATH"] = `${inputPath}${path3.delimiter}${process.env["PATH"]}`;
     }
     exports2.addPath = addPath2;
     function getInput2(name, options) {
@@ -2936,7 +2940,7 @@ Support boolean input list: \`true | True | TRUE | false | False | FALSE\``);
       if (filePath) {
         return (0, file_command_1.issueFileCommand)("OUTPUT", (0, file_command_1.prepareKeyValueMessage)(name, value));
       }
-      process.stdout.write(os.EOL);
+      process.stdout.write(os2.EOL);
       (0, command_1.issueCommand)("set-output", { name }, (0, utils_1.toCommandValue)(value));
     }
     exports2.setOutput = setOutput;
@@ -2953,10 +2957,10 @@ Support boolean input list: \`true | True | TRUE | false | False | FALSE\``);
       return process.env["RUNNER_DEBUG"] === "1";
     }
     exports2.isDebug = isDebug;
-    function debug2(message) {
+    function debug(message) {
       (0, command_1.issueCommand)("debug", {}, message);
     }
-    exports2.debug = debug2;
+    exports2.debug = debug;
     function error3(message, properties = {}) {
       (0, command_1.issueCommand)("error", (0, utils_1.toCommandProperties)(properties), message instanceof Error ? message.toString() : message);
     }
@@ -2970,7 +2974,7 @@ Support boolean input list: \`true | True | TRUE | false | False | FALSE\``);
     }
     exports2.notice = notice;
     function info3(message) {
-      process.stdout.write(message + os.EOL);
+      process.stdout.write(message + os2.EOL);
     }
     exports2.info = info3;
     function startGroup(name) {
@@ -3038,15 +3042,15 @@ Support boolean input list: \`true | True | TRUE | false | False | FALSE\``);
 var require_semver = __commonJS({
   "node_modules/semver/semver.js"(exports2, module2) {
     exports2 = module2.exports = SemVer;
-    var debug2;
+    var debug;
     if (typeof process === "object" && process.env && process.env.NODE_DEBUG && /\bsemver\b/i.test(process.env.NODE_DEBUG)) {
-      debug2 = function() {
+      debug = function() {
         var args = Array.prototype.slice.call(arguments, 0);
         args.unshift("SEMVER");
         console.log.apply(console, args);
       };
     } else {
-      debug2 = function() {
+      debug = function() {
       };
     }
     exports2.SEMVER_SPEC_VERSION = "2.0.0";
@@ -3144,7 +3148,7 @@ var require_semver = __commonJS({
     tok("STAR");
     src[t.STAR] = "(<|>)?=?\\s*\\*";
     for (i = 0; i < R; i++) {
-      debug2(i, src[i]);
+      debug(i, src[i]);
       if (!re[i]) {
         re[i] = new RegExp(src[i]);
       }
@@ -3210,7 +3214,7 @@ var require_semver = __commonJS({
       if (!(this instanceof SemVer)) {
         return new SemVer(version, options);
       }
-      debug2("SemVer", version, options);
+      debug("SemVer", version, options);
       this.options = options;
       this.loose = !!options.loose;
       var m = version.trim().match(options.loose ? re[t.LOOSE] : re[t.FULL]);
@@ -3257,7 +3261,7 @@ var require_semver = __commonJS({
       return this.version;
     };
     SemVer.prototype.compare = function(other) {
-      debug2("SemVer.compare", this.version, this.options, other);
+      debug("SemVer.compare", this.version, this.options, other);
       if (!(other instanceof SemVer)) {
         other = new SemVer(other, this.options);
       }
@@ -3284,7 +3288,7 @@ var require_semver = __commonJS({
       do {
         var a = this.prerelease[i2];
         var b = other.prerelease[i2];
-        debug2("prerelease compare", i2, a, b);
+        debug("prerelease compare", i2, a, b);
         if (a === void 0 && b === void 0) {
           return 0;
         } else if (b === void 0) {
@@ -3306,7 +3310,7 @@ var require_semver = __commonJS({
       do {
         var a = this.build[i2];
         var b = other.build[i2];
-        debug2("prerelease compare", i2, a, b);
+        debug("prerelease compare", i2, a, b);
         if (a === void 0 && b === void 0) {
           return 0;
         } else if (b === void 0) {
@@ -3569,7 +3573,7 @@ var require_semver = __commonJS({
       if (!(this instanceof Comparator)) {
         return new Comparator(comp, options);
       }
-      debug2("comparator", comp, options);
+      debug("comparator", comp, options);
       this.options = options;
       this.loose = !!options.loose;
       this.parse(comp);
@@ -3578,7 +3582,7 @@ var require_semver = __commonJS({
       } else {
         this.value = this.operator + this.semver.version;
       }
-      debug2("comp", this);
+      debug("comp", this);
     }
     var ANY = {};
     Comparator.prototype.parse = function(comp) {
@@ -3601,7 +3605,7 @@ var require_semver = __commonJS({
       return this.value;
     };
     Comparator.prototype.test = function(version) {
-      debug2("Comparator.test", version, this.options.loose);
+      debug("Comparator.test", version, this.options.loose);
       if (this.semver === ANY || version === ANY) {
         return true;
       }
@@ -3695,9 +3699,9 @@ var require_semver = __commonJS({
       range = range.trim();
       var hr = loose ? re[t.HYPHENRANGELOOSE] : re[t.HYPHENRANGE];
       range = range.replace(hr, hyphenReplace);
-      debug2("hyphen replace", range);
+      debug("hyphen replace", range);
       range = range.replace(re[t.COMPARATORTRIM], comparatorTrimReplace);
-      debug2("comparator trim", range, re[t.COMPARATORTRIM]);
+      debug("comparator trim", range, re[t.COMPARATORTRIM]);
       range = range.replace(re[t.TILDETRIM], tildeTrimReplace);
       range = range.replace(re[t.CARETTRIM], caretTrimReplace);
       range = range.split(/\s+/).join(" ");
@@ -3750,15 +3754,15 @@ var require_semver = __commonJS({
       });
     }
     function parseComparator(comp, options) {
-      debug2("comp", comp, options);
+      debug("comp", comp, options);
       comp = replaceCarets(comp, options);
-      debug2("caret", comp);
+      debug("caret", comp);
       comp = replaceTildes(comp, options);
-      debug2("tildes", comp);
+      debug("tildes", comp);
       comp = replaceXRanges(comp, options);
-      debug2("xrange", comp);
+      debug("xrange", comp);
       comp = replaceStars(comp, options);
-      debug2("stars", comp);
+      debug("stars", comp);
       return comp;
     }
     function isX(id) {
@@ -3772,7 +3776,7 @@ var require_semver = __commonJS({
     function replaceTilde(comp, options) {
       var r = options.loose ? re[t.TILDELOOSE] : re[t.TILDE];
       return comp.replace(r, function(_, M, m, p, pr) {
-        debug2("tilde", comp, _, M, m, p, pr);
+        debug("tilde", comp, _, M, m, p, pr);
         var ret;
         if (isX(M)) {
           ret = "";
@@ -3781,12 +3785,12 @@ var require_semver = __commonJS({
         } else if (isX(p)) {
           ret = ">=" + M + "." + m + ".0 <" + M + "." + (+m + 1) + ".0";
         } else if (pr) {
-          debug2("replaceTilde pr", pr);
+          debug("replaceTilde pr", pr);
           ret = ">=" + M + "." + m + "." + p + "-" + pr + " <" + M + "." + (+m + 1) + ".0";
         } else {
           ret = ">=" + M + "." + m + "." + p + " <" + M + "." + (+m + 1) + ".0";
         }
-        debug2("tilde return", ret);
+        debug("tilde return", ret);
         return ret;
       });
     }
@@ -3796,10 +3800,10 @@ var require_semver = __commonJS({
       }).join(" ");
     }
     function replaceCaret(comp, options) {
-      debug2("caret", comp, options);
+      debug("caret", comp, options);
       var r = options.loose ? re[t.CARETLOOSE] : re[t.CARET];
       return comp.replace(r, function(_, M, m, p, pr) {
-        debug2("caret", comp, _, M, m, p, pr);
+        debug("caret", comp, _, M, m, p, pr);
         var ret;
         if (isX(M)) {
           ret = "";
@@ -3812,7 +3816,7 @@ var require_semver = __commonJS({
             ret = ">=" + M + "." + m + ".0 <" + (+M + 1) + ".0.0";
           }
         } else if (pr) {
-          debug2("replaceCaret pr", pr);
+          debug("replaceCaret pr", pr);
           if (M === "0") {
             if (m === "0") {
               ret = ">=" + M + "." + m + "." + p + "-" + pr + " <" + M + "." + m + "." + (+p + 1);
@@ -3823,7 +3827,7 @@ var require_semver = __commonJS({
             ret = ">=" + M + "." + m + "." + p + "-" + pr + " <" + (+M + 1) + ".0.0";
           }
         } else {
-          debug2("no pr");
+          debug("no pr");
           if (M === "0") {
             if (m === "0") {
               ret = ">=" + M + "." + m + "." + p + " <" + M + "." + m + "." + (+p + 1);
@@ -3834,12 +3838,12 @@ var require_semver = __commonJS({
             ret = ">=" + M + "." + m + "." + p + " <" + (+M + 1) + ".0.0";
           }
         }
-        debug2("caret return", ret);
+        debug("caret return", ret);
         return ret;
       });
     }
     function replaceXRanges(comp, options) {
-      debug2("replaceXRanges", comp, options);
+      debug("replaceXRanges", comp, options);
       return comp.split(/\s+/).map(function(comp2) {
         return replaceXRange(comp2, options);
       }).join(" ");
@@ -3848,7 +3852,7 @@ var require_semver = __commonJS({
       comp = comp.trim();
       var r = options.loose ? re[t.XRANGELOOSE] : re[t.XRANGE];
       return comp.replace(r, function(ret, gtlt, M, m, p, pr) {
-        debug2("xRange", comp, ret, gtlt, M, m, p, pr);
+        debug("xRange", comp, ret, gtlt, M, m, p, pr);
         var xM = isX(M);
         var xm = xM || isX(m);
         var xp = xm || isX(p);
@@ -3892,12 +3896,12 @@ var require_semver = __commonJS({
         } else if (xp) {
           ret = ">=" + M + "." + m + ".0" + pr + " <" + M + "." + (+m + 1) + ".0" + pr;
         }
-        debug2("xRange return", ret);
+        debug("xRange return", ret);
         return ret;
       });
     }
     function replaceStars(comp, options) {
-      debug2("replaceStars", comp, options);
+      debug("replaceStars", comp, options);
       return comp.trim().replace(re[t.STAR], "");
     }
     function hyphenReplace($0, from, fM, fm, fp, fpr, fb, to, tM, tm, tp, tpr, tb) {
@@ -3949,7 +3953,7 @@ var require_semver = __commonJS({
       }
       if (version.prerelease.length && !options.includePrerelease) {
         for (i2 = 0; i2 < set.length; i2++) {
-          debug2(set[i2].semver);
+          debug(set[i2].semver);
           if (set[i2].semver === ANY) {
             continue;
           }
@@ -4173,25 +4177,29 @@ var require_semver = __commonJS({
 var require_manifest = __commonJS({
   "node_modules/@actions/tool-cache/lib/manifest.js"(exports2, module2) {
     "use strict";
-    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
+    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
-      Object.defineProperty(o, k2, { enumerable: true, get: function() {
-        return m[k];
-      } });
-    } : function(o, m, k, k2) {
+      var desc = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+        desc = { enumerable: true, get: function() {
+          return m[k];
+        } };
+      }
+      Object.defineProperty(o, k2, desc);
+    }) : (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       o[k2] = m[k];
-    });
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? function(o, v) {
+    }));
+    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
       Object.defineProperty(o, "default", { enumerable: true, value: v });
-    } : function(o, v) {
+    }) : function(o, v) {
       o["default"] = v;
     });
     var __importStar = exports2 && exports2.__importStar || function(mod) {
       if (mod && mod.__esModule) return mod;
       var result = {};
       if (mod != null) {
-        for (var k in mod) if (k !== "default" && Object.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
+        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
       }
       __setModuleDefault(result, mod);
       return result;
@@ -4227,21 +4235,21 @@ var require_manifest = __commonJS({
     exports2._readLinuxVersionFile = exports2._getOsVersion = exports2._findMatch = void 0;
     var semver = __importStar(require_semver());
     var core_1 = require_core();
-    var os = require("os");
+    var os2 = require("os");
     var cp = require("child_process");
     var fs2 = require("fs");
     function _findMatch(versionSpec, stable, candidates, archFilter) {
       return __awaiter(this, void 0, void 0, function* () {
-        const platFilter = os.platform();
+        const platFilter = os2.platform();
         let result;
         let match;
         let file;
         for (const candidate of candidates) {
           const version = candidate.version;
-          core_1.debug(`check ${version} satisfies ${versionSpec}`);
+          (0, core_1.debug)(`check ${version} satisfies ${versionSpec}`);
           if (semver.satisfies(version, versionSpec) && (!stable || candidate.stable === stable)) {
             file = candidate.files.find((item) => {
-              core_1.debug(`${item.arch}===${archFilter} && ${item.platform}===${platFilter}`);
+              (0, core_1.debug)(`${item.arch}===${archFilter} && ${item.platform}===${platFilter}`);
               let chk = item.arch === archFilter && item.platform === platFilter;
               if (chk && item.platform_version) {
                 const osVersion = module2.exports._getOsVersion();
@@ -4254,7 +4262,7 @@ var require_manifest = __commonJS({
               return chk;
             });
             if (file) {
-              core_1.debug(`matched ${candidate.version}`);
+              (0, core_1.debug)(`matched ${candidate.version}`);
               match = candidate;
               break;
             }
@@ -4269,7 +4277,7 @@ var require_manifest = __commonJS({
     }
     exports2._findMatch = _findMatch;
     function _getOsVersion() {
-      const plat = os.platform();
+      const plat = os2.platform();
       let version = "";
       if (plat === "darwin") {
         version = cp.execSync("sw_vers -productVersion").toString();
@@ -4304,103 +4312,33 @@ var require_manifest = __commonJS({
   }
 });
 
-// node_modules/@actions/tool-cache/node_modules/uuid/lib/rng.js
-var require_rng = __commonJS({
-  "node_modules/@actions/tool-cache/node_modules/uuid/lib/rng.js"(exports2, module2) {
-    var crypto = require("crypto");
-    module2.exports = function nodeRNG() {
-      return crypto.randomBytes(16);
-    };
-  }
-});
-
-// node_modules/@actions/tool-cache/node_modules/uuid/lib/bytesToUuid.js
-var require_bytesToUuid = __commonJS({
-  "node_modules/@actions/tool-cache/node_modules/uuid/lib/bytesToUuid.js"(exports2, module2) {
-    var byteToHex = [];
-    for (i = 0; i < 256; ++i) {
-      byteToHex[i] = (i + 256).toString(16).substr(1);
-    }
-    var i;
-    function bytesToUuid(buf, offset) {
-      var i2 = offset || 0;
-      var bth = byteToHex;
-      return [
-        bth[buf[i2++]],
-        bth[buf[i2++]],
-        bth[buf[i2++]],
-        bth[buf[i2++]],
-        "-",
-        bth[buf[i2++]],
-        bth[buf[i2++]],
-        "-",
-        bth[buf[i2++]],
-        bth[buf[i2++]],
-        "-",
-        bth[buf[i2++]],
-        bth[buf[i2++]],
-        "-",
-        bth[buf[i2++]],
-        bth[buf[i2++]],
-        bth[buf[i2++]],
-        bth[buf[i2++]],
-        bth[buf[i2++]],
-        bth[buf[i2++]]
-      ].join("");
-    }
-    module2.exports = bytesToUuid;
-  }
-});
-
-// node_modules/@actions/tool-cache/node_modules/uuid/v4.js
-var require_v4 = __commonJS({
-  "node_modules/@actions/tool-cache/node_modules/uuid/v4.js"(exports2, module2) {
-    var rng = require_rng();
-    var bytesToUuid = require_bytesToUuid();
-    function v4(options, buf, offset) {
-      var i = buf && offset || 0;
-      if (typeof options == "string") {
-        buf = options === "binary" ? new Array(16) : null;
-        options = null;
-      }
-      options = options || {};
-      var rnds = options.random || (options.rng || rng)();
-      rnds[6] = rnds[6] & 15 | 64;
-      rnds[8] = rnds[8] & 63 | 128;
-      if (buf) {
-        for (var ii = 0; ii < 16; ++ii) {
-          buf[i + ii] = rnds[ii];
-        }
-      }
-      return buf || bytesToUuid(rnds);
-    }
-    module2.exports = v4;
-  }
-});
-
 // node_modules/@actions/tool-cache/lib/retry-helper.js
 var require_retry_helper = __commonJS({
   "node_modules/@actions/tool-cache/lib/retry-helper.js"(exports2) {
     "use strict";
-    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
+    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
-      Object.defineProperty(o, k2, { enumerable: true, get: function() {
-        return m[k];
-      } });
-    } : function(o, m, k, k2) {
+      var desc = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+        desc = { enumerable: true, get: function() {
+          return m[k];
+        } };
+      }
+      Object.defineProperty(o, k2, desc);
+    }) : (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       o[k2] = m[k];
-    });
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? function(o, v) {
+    }));
+    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
       Object.defineProperty(o, "default", { enumerable: true, value: v });
-    } : function(o, v) {
+    }) : function(o, v) {
       o["default"] = v;
     });
     var __importStar = exports2 && exports2.__importStar || function(mod) {
       if (mod && mod.__esModule) return mod;
       var result = {};
       if (mod != null) {
-        for (var k in mod) if (k !== "default" && Object.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
+        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
       }
       __setModuleDefault(result, mod);
       return result;
@@ -4484,25 +4422,29 @@ var require_retry_helper = __commonJS({
 var require_tool_cache = __commonJS({
   "node_modules/@actions/tool-cache/lib/tool-cache.js"(exports2) {
     "use strict";
-    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
+    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
-      Object.defineProperty(o, k2, { enumerable: true, get: function() {
-        return m[k];
-      } });
-    } : function(o, m, k, k2) {
+      var desc = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+        desc = { enumerable: true, get: function() {
+          return m[k];
+        } };
+      }
+      Object.defineProperty(o, k2, desc);
+    }) : (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
       o[k2] = m[k];
-    });
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? function(o, v) {
+    }));
+    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
       Object.defineProperty(o, "default", { enumerable: true, value: v });
-    } : function(o, v) {
+    }) : function(o, v) {
       o["default"] = v;
     });
     var __importStar = exports2 && exports2.__importStar || function(mod) {
       if (mod && mod.__esModule) return mod;
       var result = {};
       if (mod != null) {
-        for (var k in mod) if (k !== "default" && Object.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
+        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
       }
       __setModuleDefault(result, mod);
       return result;
@@ -4534,23 +4476,20 @@ var require_tool_cache = __commonJS({
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
     };
-    var __importDefault = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.evaluateVersions = exports2.isExplicitVersion = exports2.findFromManifest = exports2.getManifestFromRepo = exports2.findAllVersions = exports2.find = exports2.cacheFile = exports2.cacheDir = exports2.extractZip = exports2.extractXar = exports2.extractTar = exports2.extract7z = exports2.downloadTool = exports2.HTTPError = void 0;
     var core3 = __importStar(require_core());
     var io = __importStar(require_io());
+    var crypto = __importStar(require("crypto"));
     var fs2 = __importStar(require("fs"));
     var mm = __importStar(require_manifest());
-    var os = __importStar(require("os"));
-    var path2 = __importStar(require("path"));
+    var os2 = __importStar(require("os"));
+    var path3 = __importStar(require("path"));
     var httpm = __importStar(require_lib());
     var semver = __importStar(require_semver());
     var stream = __importStar(require("stream"));
     var util = __importStar(require("util"));
     var assert_1 = require("assert");
-    var v4_1 = __importDefault(require_v4());
     var exec_1 = require_exec();
     var retry_helper_1 = require_retry_helper();
     var HTTPError = class extends Error {
@@ -4566,8 +4505,8 @@ var require_tool_cache = __commonJS({
     var userAgent2 = "actions/tool-cache";
     function downloadTool2(url, dest, auth2, headers) {
       return __awaiter(this, void 0, void 0, function* () {
-        dest = dest || path2.join(_getTempDirectory(), v4_1.default());
-        yield io.mkdirP(path2.dirname(dest));
+        dest = dest || path3.join(_getTempDirectory(), crypto.randomUUID());
+        yield io.mkdirP(path3.dirname(dest));
         core3.debug(`Downloading ${url}`);
         core3.debug(`Destination ${dest}`);
         const maxAttempts = 3;
@@ -4631,8 +4570,8 @@ var require_tool_cache = __commonJS({
     }
     function extract7z(file, dest, _7zPath) {
       return __awaiter(this, void 0, void 0, function* () {
-        assert_1.ok(IS_WINDOWS, "extract7z() not supported on current OS");
-        assert_1.ok(file, 'parameter "file" is required');
+        (0, assert_1.ok)(IS_WINDOWS, "extract7z() not supported on current OS");
+        (0, assert_1.ok)(file, 'parameter "file" is required');
         dest = yield _createExtractFolder(dest);
         const originalCwd = process.cwd();
         process.chdir(dest);
@@ -4649,12 +4588,12 @@ var require_tool_cache = __commonJS({
             const options = {
               silent: true
             };
-            yield exec_1.exec(`"${_7zPath}"`, args, options);
+            yield (0, exec_1.exec)(`"${_7zPath}"`, args, options);
           } finally {
             process.chdir(originalCwd);
           }
         } else {
-          const escapedScript = path2.join(__dirname, "..", "scripts", "Invoke-7zdec.ps1").replace(/'/g, "''").replace(/"|\n|\r/g, "");
+          const escapedScript = path3.join(__dirname, "..", "scripts", "Invoke-7zdec.ps1").replace(/'/g, "''").replace(/"|\n|\r/g, "");
           const escapedFile = file.replace(/'/g, "''").replace(/"|\n|\r/g, "");
           const escapedTarget = dest.replace(/'/g, "''").replace(/"|\n|\r/g, "");
           const command = `& '${escapedScript}' -Source '${escapedFile}' -Target '${escapedTarget}'`;
@@ -4673,7 +4612,7 @@ var require_tool_cache = __commonJS({
           };
           try {
             const powershellPath = yield io.which("powershell", true);
-            yield exec_1.exec(`"${powershellPath}"`, args, options);
+            yield (0, exec_1.exec)(`"${powershellPath}"`, args, options);
           } finally {
             process.chdir(originalCwd);
           }
@@ -4690,7 +4629,7 @@ var require_tool_cache = __commonJS({
         dest = yield _createExtractFolder(dest);
         core3.debug("Checking tar --version");
         let versionOutput = "";
-        yield exec_1.exec("tar --version", [], {
+        yield (0, exec_1.exec)("tar --version", [], {
           ignoreReturnCode: true,
           silent: true,
           listeners: {
@@ -4721,15 +4660,15 @@ var require_tool_cache = __commonJS({
           args.push("--overwrite");
         }
         args.push("-C", destArg, "-f", fileArg);
-        yield exec_1.exec(`tar`, args);
+        yield (0, exec_1.exec)(`tar`, args);
         return dest;
       });
     }
     exports2.extractTar = extractTar;
     function extractXar(file, dest, flags = []) {
       return __awaiter(this, void 0, void 0, function* () {
-        assert_1.ok(IS_MAC, "extractXar() not supported on current OS");
-        assert_1.ok(file, 'parameter "file" is required');
+        (0, assert_1.ok)(IS_MAC, "extractXar() not supported on current OS");
+        (0, assert_1.ok)(file, 'parameter "file" is required');
         dest = yield _createExtractFolder(dest);
         let args;
         if (flags instanceof Array) {
@@ -4742,7 +4681,7 @@ var require_tool_cache = __commonJS({
           args.push("-v");
         }
         const xarPath = yield io.which("xar", true);
-        yield exec_1.exec(`"${xarPath}"`, _unique(args));
+        yield (0, exec_1.exec)(`"${xarPath}"`, _unique(args));
         return dest;
       });
     }
@@ -4784,7 +4723,7 @@ var require_tool_cache = __commonJS({
             pwshCommand
           ];
           core3.debug(`Using pwsh at path: ${pwshPath}`);
-          yield exec_1.exec(`"${pwshPath}"`, args);
+          yield (0, exec_1.exec)(`"${pwshPath}"`, args);
         } else {
           const powershellCommand = [
             `$ErrorActionPreference = 'Stop' ;`,
@@ -4804,7 +4743,7 @@ var require_tool_cache = __commonJS({
           ];
           const powershellPath = yield io.which("powershell", true);
           core3.debug(`Using powershell at path: ${powershellPath}`);
-          yield exec_1.exec(`"${powershellPath}"`, args);
+          yield (0, exec_1.exec)(`"${powershellPath}"`, args);
         }
       });
     }
@@ -4816,13 +4755,13 @@ var require_tool_cache = __commonJS({
           args.unshift("-q");
         }
         args.unshift("-o");
-        yield exec_1.exec(`"${unzipPath}"`, args, { cwd: dest });
+        yield (0, exec_1.exec)(`"${unzipPath}"`, args, { cwd: dest });
       });
     }
     function cacheDir(sourceDir, tool, version, arch2) {
       return __awaiter(this, void 0, void 0, function* () {
         version = semver.clean(version) || version;
-        arch2 = arch2 || os.arch();
+        arch2 = arch2 || os2.arch();
         core3.debug(`Caching tool ${tool} ${version} ${arch2}`);
         core3.debug(`source dir: ${sourceDir}`);
         if (!fs2.statSync(sourceDir).isDirectory()) {
@@ -4830,7 +4769,7 @@ var require_tool_cache = __commonJS({
         }
         const destPath = yield _createToolPath(tool, version, arch2);
         for (const itemName of fs2.readdirSync(sourceDir)) {
-          const s = path2.join(sourceDir, itemName);
+          const s = path3.join(sourceDir, itemName);
           yield io.cp(s, destPath, { recursive: true });
         }
         _completeToolPath(tool, version, arch2);
@@ -4841,14 +4780,14 @@ var require_tool_cache = __commonJS({
     function cacheFile(sourceFile, targetFile, tool, version, arch2) {
       return __awaiter(this, void 0, void 0, function* () {
         version = semver.clean(version) || version;
-        arch2 = arch2 || os.arch();
+        arch2 = arch2 || os2.arch();
         core3.debug(`Caching tool ${tool} ${version} ${arch2}`);
         core3.debug(`source file: ${sourceFile}`);
         if (!fs2.statSync(sourceFile).isFile()) {
           throw new Error("sourceFile is not a file");
         }
         const destFolder = yield _createToolPath(tool, version, arch2);
-        const destPath = path2.join(destFolder, targetFile);
+        const destPath = path3.join(destFolder, targetFile);
         core3.debug(`destination file ${destPath}`);
         yield io.cp(sourceFile, destPath);
         _completeToolPath(tool, version, arch2);
@@ -4863,7 +4802,7 @@ var require_tool_cache = __commonJS({
       if (!versionSpec) {
         throw new Error("versionSpec parameter is required");
       }
-      arch2 = arch2 || os.arch();
+      arch2 = arch2 || os2.arch();
       if (!isExplicitVersion(versionSpec)) {
         const localVersions = findAllVersions(toolName, arch2);
         const match = evaluateVersions(localVersions, versionSpec);
@@ -4872,7 +4811,7 @@ var require_tool_cache = __commonJS({
       let toolPath = "";
       if (versionSpec) {
         versionSpec = semver.clean(versionSpec) || "";
-        const cachePath = path2.join(_getCacheDirectory(), toolName, versionSpec, arch2);
+        const cachePath = path3.join(_getCacheDirectory(), toolName, versionSpec, arch2);
         core3.debug(`checking cache: ${cachePath}`);
         if (fs2.existsSync(cachePath) && fs2.existsSync(`${cachePath}.complete`)) {
           core3.debug(`Found tool in cache ${toolName} ${versionSpec} ${arch2}`);
@@ -4886,13 +4825,13 @@ var require_tool_cache = __commonJS({
     exports2.find = find;
     function findAllVersions(toolName, arch2) {
       const versions = [];
-      arch2 = arch2 || os.arch();
-      const toolPath = path2.join(_getCacheDirectory(), toolName);
+      arch2 = arch2 || os2.arch();
+      const toolPath = path3.join(_getCacheDirectory(), toolName);
       if (fs2.existsSync(toolPath)) {
         const children = fs2.readdirSync(toolPath);
         for (const child of children) {
           if (isExplicitVersion(child)) {
-            const fullPath = path2.join(toolPath, child, arch2 || "");
+            const fullPath = path3.join(toolPath, child, arch2 || "");
             if (fs2.existsSync(fullPath) && fs2.existsSync(`${fullPath}.complete`)) {
               versions.push(child);
             }
@@ -4937,7 +4876,7 @@ var require_tool_cache = __commonJS({
       });
     }
     exports2.getManifestFromRepo = getManifestFromRepo;
-    function findFromManifest(versionSpec, stable, manifest, archFilter = os.arch()) {
+    function findFromManifest(versionSpec, stable, manifest, archFilter = os2.arch()) {
       return __awaiter(this, void 0, void 0, function* () {
         const match = yield mm._findMatch(versionSpec, stable, manifest, archFilter);
         return match;
@@ -4947,7 +4886,7 @@ var require_tool_cache = __commonJS({
     function _createExtractFolder(dest) {
       return __awaiter(this, void 0, void 0, function* () {
         if (!dest) {
-          dest = path2.join(_getTempDirectory(), v4_1.default());
+          dest = path3.join(_getTempDirectory(), crypto.randomUUID());
         }
         yield io.mkdirP(dest);
         return dest;
@@ -4955,7 +4894,7 @@ var require_tool_cache = __commonJS({
     }
     function _createToolPath(tool, version, arch2) {
       return __awaiter(this, void 0, void 0, function* () {
-        const folderPath = path2.join(_getCacheDirectory(), tool, semver.clean(version) || version, arch2 || "");
+        const folderPath = path3.join(_getCacheDirectory(), tool, semver.clean(version) || version, arch2 || "");
         core3.debug(`destination ${folderPath}`);
         const markerPath = `${folderPath}.complete`;
         yield io.rmRF(folderPath);
@@ -4965,7 +4904,7 @@ var require_tool_cache = __commonJS({
       });
     }
     function _completeToolPath(tool, version, arch2) {
-      const folderPath = path2.join(_getCacheDirectory(), tool, semver.clean(version) || version, arch2 || "");
+      const folderPath = path3.join(_getCacheDirectory(), tool, semver.clean(version) || version, arch2 || "");
       const markerPath = `${folderPath}.complete`;
       fs2.writeFileSync(markerPath, "");
       core3.debug("finished caching tool");
@@ -5005,12 +4944,12 @@ var require_tool_cache = __commonJS({
     exports2.evaluateVersions = evaluateVersions;
     function _getCacheDirectory() {
       const cacheDirectory = process.env["RUNNER_TOOL_CACHE"] || "";
-      assert_1.ok(cacheDirectory, "Expected RUNNER_TOOL_CACHE to be defined");
+      (0, assert_1.ok)(cacheDirectory, "Expected RUNNER_TOOL_CACHE to be defined");
       return cacheDirectory;
     }
     function _getTempDirectory() {
       const tempDirectory = process.env["RUNNER_TEMP"] || "";
-      assert_1.ok(tempDirectory, "Expected RUNNER_TEMP to be defined");
+      (0, assert_1.ok)(tempDirectory, "Expected RUNNER_TEMP to be defined");
       return tempDirectory;
     }
     function _getGlobal(key, defaultValue) {
@@ -7230,7 +7169,7 @@ var require_light = __commonJS({
   "node_modules/bottleneck/light.js"(exports2, module2) {
     (function(global2, factory) {
       typeof exports2 === "object" && typeof module2 !== "undefined" ? module2.exports = factory() : typeof define === "function" && define.amd ? define(factory) : global2.Bottleneck = factory();
-    })(exports2, function() {
+    })(exports2, (function() {
       "use strict";
       var commonjsGlobal = typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : {};
       function getCjsExportFromNamespace(n) {
@@ -7434,18 +7373,18 @@ var require_light = __commonJS({
           var i;
           this.Events = new Events$1(this);
           this._length = 0;
-          this._lists = function() {
+          this._lists = (function() {
             var j, ref, results;
             results = [];
             for (i = j = 1, ref = num_priorities; 1 <= ref ? j <= ref : j >= ref; i = 1 <= ref ? ++j : --j) {
-              results.push(new DLList$1(() => {
+              results.push(new DLList$1((() => {
                 return this.incr();
-              }, () => {
+              }), (() => {
                 return this.decr();
-              }));
+              })));
             }
             return results;
-          }.call(this);
+          }).call(this);
         }
         incr() {
           if (this._length++ === 0) {
@@ -7869,10 +7808,10 @@ var require_light = __commonJS({
           }
         }
         statusCounts() {
-          return this.counts.reduce((acc, v, i) => {
+          return this.counts.reduce(((acc, v, i) => {
             acc[this.status[i]] = v;
             return acc;
-          }, {});
+          }), {});
         }
       };
       var States_1 = States;
@@ -7894,7 +7833,7 @@ var require_light = __commonJS({
           if (this._running < 1 && this._queue.length > 0) {
             this._running++;
             ({ task, args, resolve, reject } = this._queue.shift());
-            cb = await async function() {
+            cb = await (async function() {
               try {
                 returned = await task(...args);
                 return function() {
@@ -7906,7 +7845,7 @@ var require_light = __commonJS({
                   return reject(error3);
                 };
               }
-            }();
+            })();
             this._running--;
             this._tryToRun();
             return cb();
@@ -7942,7 +7881,7 @@ var require_light = __commonJS({
       RedisConnection$1 = require$$2;
       IORedisConnection$1 = require$$3;
       Scripts$1 = require$$4;
-      Group = function() {
+      Group = (function() {
         class Group2 {
           constructor(limiterOptions = {}) {
             this.deleteKey = this.deleteKey.bind(this);
@@ -8066,12 +8005,12 @@ var require_light = __commonJS({
           id: "group-key"
         };
         return Group2;
-      }.call(commonjsGlobal);
+      }).call(commonjsGlobal);
       var Group_1 = Group;
       var Batcher, Events$3, parser$4;
       parser$4 = parser;
       Events$3 = Events_1;
-      Batcher = function() {
+      Batcher = (function() {
         class Batcher2 {
           constructor(options = {}) {
             this.options = options;
@@ -8114,7 +8053,7 @@ var require_light = __commonJS({
           Promise
         };
         return Batcher2;
-      }.call(commonjsGlobal);
+      }).call(commonjsGlobal);
       var Batcher_1 = Batcher;
       var require$$4$1 = () => console.log("You must import the full version of Bottleneck in order to use this feature.");
       var require$$8 = getCjsExportFromNamespace(version$2);
@@ -8129,7 +8068,7 @@ var require_light = __commonJS({
       Events$4 = Events_1;
       States$1 = States_1;
       Sync$1 = Sync_1;
-      Bottleneck = function() {
+      Bottleneck = (function() {
         class Bottleneck2 {
           constructor(options = {}, ...invalid) {
             var storeInstanceOptions, storeOptions;
@@ -8144,7 +8083,7 @@ var require_light = __commonJS({
             this._submitLock = new Sync$1("submit", this.Promise);
             this._registerLock = new Sync$1("register", this.Promise);
             storeOptions = parser$5.load(options, this.storeDefaults, {});
-            this._store = function() {
+            this._store = (function() {
               if (this.datastore === "redis" || this.datastore === "ioredis" || this.connection != null) {
                 storeInstanceOptions = parser$5.load(options, this.redisStoreDefaults, {});
                 return new RedisDatastore$1(this, storeOptions, storeInstanceOptions);
@@ -8154,7 +8093,7 @@ var require_light = __commonJS({
               } else {
                 throw new Bottleneck2.prototype.BottleneckError(`Invalid datastore type: ${this.datastore}`);
               }
-            }.call(this);
+            }).call(this);
             this._queues.on("leftzero", () => {
               var ref;
               return (ref = this._store.heartbeat) != null ? typeof ref.ref === "function" ? ref.ref() : void 0 : void 0;
@@ -8536,21 +8475,63 @@ var require_light = __commonJS({
           dropErrorMessage: "This limiter has been stopped."
         };
         return Bottleneck2;
-      }.call(commonjsGlobal);
+      }).call(commonjsGlobal);
       var Bottleneck_1 = Bottleneck;
       var lib = Bottleneck_1;
       return lib;
-    });
+    }));
   }
 });
 
 // src/index.ts
-var import_node_crypto = require("node:crypto");
 var import_node_os = require("node:os");
 var fs = __toESM(require("node:fs"));
-var path = __toESM(require("node:path"));
+var os = __toESM(require("node:os"));
+var path2 = __toESM(require("node:path"));
 var core2 = __toESM(require_core());
 var tc = __toESM(require_tool_cache());
+
+// src/checksum.ts
+var import_node_crypto = require("node:crypto");
+var import_node_fs = require("node:fs");
+var SHA256_HEX = /^[0-9a-fA-F]{64}$/;
+function getExpectedChecksum(manifest, assetName) {
+  const matches = [];
+  for (const rawLine of manifest.split("\n")) {
+    const line = rawLine.endsWith("\r") ? rawLine.slice(0, -1) : rawLine;
+    if (line === "") {
+      continue;
+    }
+    const checksum = line.slice(0, 64);
+    const separator = line.slice(64, 66);
+    const filename = line.slice(66);
+    if (filename !== assetName) {
+      continue;
+    }
+    if (!SHA256_HEX.test(checksum) || separator !== "  " && separator !== " *") {
+      continue;
+    }
+    matches.push(checksum.toLowerCase());
+  }
+  if (matches.length === 0) {
+    throw new Error(
+      `Expected one sha256sum entry for ${assetName} in the checksum manifest, but found none`
+    );
+  }
+  if (matches.length > 1) {
+    throw new Error(
+      `Expected one sha256sum entry for ${assetName} in the checksum manifest, but found ${matches.length}`
+    );
+  }
+  return matches[0];
+}
+async function hashFile(filename) {
+  const hash = (0, import_node_crypto.createHash)("sha256");
+  for await (const chunk of (0, import_node_fs.createReadStream)(filename)) {
+    hash.update(chunk);
+  }
+  return hash.digest("hex");
+}
 
 // src/either.ts
 function error(errors) {
@@ -8575,6 +8556,345 @@ function getErrors(either) {
     return [];
   }
   return either.errors;
+}
+
+// src/option.ts
+function none() {
+  return { tag: "none" };
+}
+function some(value) {
+  return { tag: "some", value };
+}
+function isNone(value) {
+  return value.tag === "none";
+}
+function isSome(value) {
+  return value.tag === "some";
+}
+function unwrapOrDefault(value, orElse) {
+  if (value.tag === "some") {
+    return value.value;
+  }
+  return orElse;
+}
+
+// src/platform.ts
+var ALL_TARGET_TRIPLES = [
+  "aarch64-apple-darwin",
+  "aarch64-unknown-linux-musl",
+  "x86_64-apple-darwin",
+  "x86_64-unknown-linux-musl"
+];
+var TARGET_DUPLES = [
+  "linux-amd64",
+  "linux-arm64",
+  "darwin-amd64",
+  "darwin-arm64"
+];
+function architectureLabel(arch2) {
+  switch (arch2) {
+    case "arm64":
+      return "aarch64";
+    case "x64":
+      return "x86_64";
+    default:
+      throw new Error(
+        `Unsupported architecture ${arch2} -- only aarch64 and x86_64 currently supported`
+      );
+  }
+}
+function platformLabel(platform2) {
+  switch (platform2) {
+    case "darwin":
+      return {
+        vendor: "apple",
+        operatingSystem: "darwin"
+      };
+    case "linux":
+      return {
+        vendor: "unknown",
+        operatingSystem: "linux-musl"
+      };
+    default:
+      throw new Error(
+        `Unsupported platform ${platform2} -- only darwin and linux currently supported`
+      );
+  }
+}
+function getTargetTriple(arch2, platform2) {
+  const architecture = architectureLabel(arch2);
+  const { vendor, operatingSystem } = platformLabel(platform2);
+  return `${architecture}-${vendor}-${operatingSystem}`;
+}
+function getTargetDuple(arch2, platform2) {
+  switch (platform2) {
+    case "darwin":
+      return arch2 === "arm64" ? "darwin-arm64" : "darwin-amd64";
+    case "linux":
+      return arch2 === "arm64" ? "linux-arm64" : "linux-amd64";
+    default:
+      throw new Error(
+        `Unsupported platform ${platform2} for target duple conversion`
+      );
+  }
+}
+function stripTargetTriple(value) {
+  if (ALL_TARGET_TRIPLES.find((targetTriple) => targetTriple === value)) {
+    return none();
+  }
+  if (TARGET_DUPLES.find((targetDuple) => targetDuple === value)) {
+    return none();
+  }
+  const strippedTriple = ALL_TARGET_TRIPLES.reduce(
+    (value2, targetTriple) => value2.replace(new RegExp(`-${targetTriple}$`), ""),
+    value
+  );
+  if (strippedTriple !== value) {
+    return some(strippedTriple);
+  }
+  const strippedDuple = TARGET_DUPLES.reduce(
+    (value2, duple) => value2.replace(new RegExp(`-${duple}$`), ""),
+    value
+  );
+  if (strippedDuple !== value) {
+    return some(strippedDuple);
+  }
+  return some(value);
+}
+
+// src/types.ts
+function isExactSemanticVersion(value) {
+  const regex2 = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
+  return regex2.test(value);
+}
+
+// src/fetch.ts
+function exactTagPrefix(target) {
+  const match = /^v(0|[1-9]\d*)(?:\.(0|[1-9]\d*))?/.exec(target);
+  const major = match == null ? void 0 : match[1];
+  if (major === void 0) {
+    throw new Error(`Expected a semantic version tag, got ${target}`);
+  }
+  const minor = match == null ? void 0 : match[2];
+  if (minor === void 0) {
+    return `tags/v${major}.`;
+  }
+  return `tags/v${major}.${minor}.`;
+}
+function selectExactTagForCommit(candidates, pointerSha) {
+  const matches = candidates.filter((candidate) => candidate.commitSha === pointerSha).map((candidate) => candidate.ref.replace(/^refs\/tags\//, "")).filter(isExactSemanticVersion).sort();
+  const [first] = matches;
+  return first === void 0 ? none() : some(first);
+}
+async function peelToCommitSha(octokit, slug, object) {
+  if (object.type === "commit") {
+    return some(object.sha);
+  }
+  if (object.type !== "tag") {
+    return none();
+  }
+  const tag = await octokit.rest.git.getTag({
+    owner: slug.owner,
+    repo: slug.repository,
+    tag_sha: object.sha
+  });
+  if (tag.data.object.type === "commit") {
+    return some(tag.data.object.sha);
+  }
+  return none();
+}
+async function listTagCandidates(octokit, slug, prefix) {
+  const response = await octokit.rest.git.listMatchingRefs({
+    owner: slug.owner,
+    repo: slug.repository,
+    ref: prefix
+  });
+  const candidates = [];
+  for (const ref of response.data) {
+    const name = ref.ref.slice("refs/tags/".length);
+    if (!isExactSemanticVersion(name)) {
+      continue;
+    }
+    const commitSha = await peelToCommitSha(octokit, slug, ref.object);
+    if (isSome(commitSha)) {
+      candidates.push({ ref: ref.ref, commitSha: commitSha.value });
+    }
+  }
+  return candidates;
+}
+async function findExactSemanticVersionTag(octokit, slug, target) {
+  if (isExactSemanticVersion(target)) {
+    return target;
+  }
+  const pointer = await octokit.rest.git.getRef({
+    owner: slug.owner,
+    repo: slug.repository,
+    ref: `tags/${target}`
+  });
+  const pointerSha = await peelToCommitSha(octokit, slug, pointer.data.object);
+  if (isNone(pointerSha)) {
+    throw new Error(
+      `Expected tag ${target} in ${slug.owner}/${slug.repository} to point at a commit`
+    );
+  }
+  const candidates = await listTagCandidates(
+    octokit,
+    slug,
+    exactTagPrefix(target)
+  );
+  const exactTag = selectExactTagForCommit(candidates, pointerSha.value);
+  if (isNone(exactTag)) {
+    throw new Error(
+      `Expected to find an exact semantic version tag matching ${target} for ${slug.owner}/${slug.repository}`
+    );
+  }
+  return exactTag.value;
+}
+function findMatchingReleaseAssetMetadata(releaseMetadata, slug, binaryName, tag, targetTriple, targetDuple) {
+  if (isSome(binaryName)) {
+    const targetLabelTraditional = `${binaryName.value}-${targetTriple}`;
+    const targetLabelDuple = `${binaryName.value}-${targetDuple}`;
+    const asset2 = releaseMetadata.data.assets.find((asset3) => {
+      if (typeof asset3.label === "string") {
+        if (asset3.label === targetLabelTraditional || asset3.label === targetLabelDuple) {
+          return true;
+        }
+      }
+      if (typeof asset3.name === "string") {
+        if (asset3.name === targetLabelTraditional || asset3.name === targetLabelDuple) {
+          return true;
+        }
+      }
+      return false;
+    });
+    if (asset2 === void 0) {
+      throw new Error(
+        `Expected to find asset in release ${slug.owner}/${slug.repository}@${tag} with label or name ${targetLabelTraditional} or ${targetLabelDuple}`
+      );
+    }
+    const assetName = asset2.name ?? asset2.label;
+    if (assetName === void 0 || assetName === null) {
+      throw new Error(
+        `Expected asset in release ${slug.owner}/${slug.repository}@${tag} to have a name or label`
+      );
+    }
+    return {
+      binaryName,
+      assetName,
+      url: asset2.url
+    };
+  }
+  const matchingAssets = releaseMetadata.data.assets.filter((asset2) => {
+    if (typeof asset2.label === "string") {
+      if (asset2.label.endsWith(targetTriple) || asset2.label.endsWith(targetDuple)) {
+        return true;
+      }
+    }
+    if (typeof asset2.name === "string") {
+      if (asset2.name.endsWith(targetTriple) || asset2.name.endsWith(targetDuple)) {
+        return true;
+      }
+    }
+    return false;
+  });
+  if (matchingAssets.length === 0) {
+    throw new Error(
+      `Expected to find asset in release ${slug.owner}/${slug.repository}@${tag} with label or name ending in ${targetTriple} or ${targetDuple}`
+    );
+  }
+  if (matchingAssets.length > 1) {
+    throw new Error(
+      `Ambiguous targets: expected to find a single asset in release ${slug.owner}/${slug.repository}@${tag} matching target triple ${targetTriple} or target duple ${targetDuple}, but found ${matchingAssets.length}.
+
+To resolve, specify the desired binary with the target format ${slug.owner}/${slug.repository}/<binary-name>@${tag}`
+    );
+  }
+  const asset = matchingAssets.shift();
+  let matchField;
+  if (typeof asset.label === "string" && (asset.label.endsWith(targetTriple) || asset.label.endsWith(targetDuple))) {
+    matchField = asset.label;
+  } else {
+    matchField = asset.name;
+  }
+  const targetName = stripTargetTriple(matchField);
+  return {
+    binaryName: targetName,
+    assetName: asset.name ?? matchField,
+    url: asset.url
+  };
+}
+
+// src/install.ts
+var path = __toESM(require("node:path"));
+async function installReleasePlans(plans, options, effects) {
+  var _a;
+  const manifests = /* @__PURE__ */ new Map();
+  const stagedAssets = [];
+  for (let planIndex = 0; planIndex < plans.length; planIndex += 1) {
+    const plan = plans[planIndex];
+    if (plan.checksumManifest !== void 0) {
+      const stagedManifest = path.join(
+        options.stagingDirectory,
+        `${planIndex}-${plan.checksumManifest.name}`
+      );
+      await effects.download(plan.checksumManifest.url, stagedManifest);
+      manifests.set(plan, effects.readFile(stagedManifest));
+    }
+    for (let assetIndex = 0; assetIndex < plan.assets.length; assetIndex += 1) {
+      const asset = plan.assets[assetIndex];
+      const alreadyInstalled = options.ignoreExisting && effects.fileExists(asset.destinationFilename);
+      const stagedFilename = path.join(
+        options.stagingDirectory,
+        `${planIndex}-${assetIndex}-${asset.assetName}`
+      );
+      if (alreadyInstalled) {
+        effects.info(
+          `Binary already exists at ${asset.destinationFilename}, ignoring and leaving system as-is`
+        );
+      } else {
+        await effects.download(asset.url, stagedFilename);
+      }
+      stagedAssets.push({
+        plan,
+        asset,
+        stagedFilename,
+        alreadyInstalled
+      });
+    }
+  }
+  for (const staged of stagedAssets) {
+    if (staged.alreadyInstalled) {
+      continue;
+    }
+    const manifest = manifests.get(staged.plan);
+    const manifestChecksum = manifest === void 0 ? void 0 : getExpectedChecksum(manifest, staged.asset.assetName);
+    if (manifestChecksum !== void 0 && staged.asset.explicitChecksum !== void 0 && manifestChecksum !== staged.asset.explicitChecksum) {
+      throw new Error(
+        `Checksum in the target for ${staged.asset.assetName} does not match ${staged.plan.releaseTag}/${(_a = staged.plan.checksumManifest) == null ? void 0 : _a.name}`
+      );
+    }
+    const expected = staged.asset.explicitChecksum ?? manifestChecksum;
+    if (expected === void 0) {
+      continue;
+    }
+    const actual = await effects.hashFile(staged.stagedFilename);
+    if (actual !== expected) {
+      throw new Error(
+        `Expected checksum ${expected}, but got ${actual} for ${staged.asset.assetName} in ${staged.plan.releaseTag}`
+      );
+    }
+  }
+  const directories = /* @__PURE__ */ new Set();
+  for (const staged of stagedAssets) {
+    directories.add(staged.asset.destinationDirectory);
+    if (staged.alreadyInstalled) {
+      continue;
+    }
+    effects.mkdir(staged.asset.destinationDirectory);
+    effects.copyFile(staged.stagedFilename, staged.asset.destinationFilename);
+    effects.chmod(staged.asset.destinationFilename, 493);
+  }
+  directories.forEach((directory) => effects.addPath(directory));
 }
 
 // src/octokit.ts
@@ -8679,7 +8999,7 @@ function bindApi(hook2, state, name) {
   });
 }
 function Singular() {
-  const singularHookName = Symbol("Singular");
+  const singularHookName = /* @__PURE__ */ Symbol("Singular");
   const singularHookState = {
     registry: {}
   };
@@ -9520,18 +9840,18 @@ function requestLog(octokit) {
     octokit.log.debug("request", options);
     const start = Date.now();
     const requestOptions = octokit.request.endpoint.parse(options);
-    const path2 = requestOptions.url.replace(options.baseUrl, "");
+    const path3 = requestOptions.url.replace(options.baseUrl, "");
     return request2(options).then((response) => {
       const requestId = response.headers["x-github-request-id"];
       octokit.log.info(
-        `${requestOptions.method} ${path2} - ${response.status} with id ${requestId} in ${Date.now() - start}ms`
+        `${requestOptions.method} ${path3} - ${response.status} with id ${requestId} in ${Date.now() - start}ms`
       );
       return response;
     }).catch((error3) => {
       var _a;
       const requestId = ((_a = error3.response) == null ? void 0 : _a.headers["x-github-request-id"]) || "UNKNOWN";
       octokit.log.error(
-        `${requestOptions.method} ${path2} - ${error3.status} with id ${requestId} in ${Date.now() - start}ms`
+        `${requestOptions.method} ${path3} - ${error3.status} with id ${requestId} in ${Date.now() - start}ms`
       );
       throw error3;
     });
@@ -9715,7 +10035,7 @@ var triggers_notification_paths_default = [
 ];
 function routeMatcher(paths) {
   const regexes2 = paths.map(
-    (path2) => path2.split("/").map((c) => c.startsWith("{") ? "(?:.+?)" : c).join("/")
+    (path3) => path3.split("/").map((c) => c.startsWith("{") ? "(?:.+?)" : c).join("/")
   );
   const regex2 = `^(?:${regexes2.map((r) => `(?:${r})`).join("|")})[^/]*$`;
   return new RegExp(regex2, "i");
@@ -9810,7 +10130,7 @@ function throttling(octokit, octokitOptions) {
     const retryCount = ~~request2.retryCount;
     request2.retryCount = retryCount;
     options.request.retryCount = retryCount;
-    const { wantRetry, retryAfter = 0 } = await async function() {
+    const { wantRetry, retryAfter = 0 } = await (async function() {
       var _a;
       if (/\bsecondary rate\b/i.test(error3.message)) {
         const retryAfter2 = Number(error3.response.headers["retry-after"]) || state2.fallbackSecondaryRateRetryAfter;
@@ -9845,7 +10165,7 @@ function throttling(octokit, octokitOptions) {
         return { wantRetry: wantRetry2, retryAfter: retryAfter2 };
       }
       return {};
-    }();
+    })();
     if (wantRetry) {
       request2.retryCount++;
       return retryAfter * state2.retryAfterBaseValue;
@@ -9880,29 +10200,6 @@ function getOctokit(token) {
   });
 }
 
-// src/option.ts
-function none() {
-  return { tag: "none" };
-}
-function some(value) {
-  return { tag: "some", value };
-}
-function isSome(value) {
-  return value.tag === "some";
-}
-function isEqual(value, to) {
-  if (value.tag === "none") {
-    return false;
-  }
-  return value.value === to;
-}
-function unwrapOrDefault(value, orElse) {
-  if (value.tag === "some") {
-    return value.value;
-  }
-  return orElse;
-}
-
 // src/parse.ts
 var regexes = {
   owner: /[^\s\/]+/,
@@ -9932,6 +10229,17 @@ function parseToken(value) {
     return error(["expected input.token to be non-empty"]);
   }
   return ok(value);
+}
+function parseChecksumManifest(value) {
+  if (value.length === 0) {
+    return ok(none());
+  }
+  if (value === "." || value === ".." || !/^[A-Za-z0-9._-]+$/.test(value)) {
+    return error([
+      `input.checksum-manifest must be an asset file name, got '${value}'`
+    ]);
+  }
+  return ok(some(value));
 }
 function parseTargetReleaseVersion(value) {
   const {
@@ -9993,313 +10301,90 @@ function parseTargetReleases(value) {
   return ok(results);
 }
 
-// src/platform.ts
-var ALL_TARGET_TRIPLES = [
-  "aarch64-apple-darwin",
-  "aarch64-unknown-linux-musl",
-  "x86_64-apple-darwin",
-  "x86_64-unknown-linux-musl"
-];
-var TARGET_DUPLES = [
-  "linux-amd64",
-  "linux-arm64",
-  "darwin-amd64",
-  "darwin-arm64"
-];
-function architectureLabel(arch2) {
-  switch (arch2) {
-    case "arm64":
-      return "aarch64";
-    case "x64":
-      return "x86_64";
-    default:
-      throw new Error(
-        `Unsupported architecture ${arch2} -- only aarch64 and x86_64 currently supported`
-      );
-  }
-}
-function platformLabel(platform2) {
-  switch (platform2) {
-    case "darwin":
-      return {
-        vendor: "apple",
-        operatingSystem: "darwin"
-      };
-    case "linux":
-      return {
-        vendor: "unknown",
-        operatingSystem: "linux-musl"
-      };
-    default:
-      throw new Error(
-        `Unsupported platform ${platform2} -- only darwin and linux currently supported`
-      );
-  }
-}
-function getTargetTriple(arch2, platform2) {
-  const architecture = architectureLabel(arch2);
-  const { vendor, operatingSystem } = platformLabel(platform2);
-  return `${architecture}-${vendor}-${operatingSystem}`;
-}
-function getTargetDuple(arch2, platform2) {
-  switch (platform2) {
-    case "darwin":
-      return arch2 === "arm64" ? "darwin-arm64" : "darwin-amd64";
-    case "linux":
-      return arch2 === "arm64" ? "linux-arm64" : "linux-amd64";
-    default:
-      throw new Error(
-        `Unsupported platform ${platform2} for target duple conversion`
-      );
-  }
-}
-function stripTargetTriple(value) {
-  if (ALL_TARGET_TRIPLES.find((targetTriple) => targetTriple === value)) {
-    return none();
-  }
-  if (TARGET_DUPLES.find((targetDuple) => targetDuple === value)) {
-    return none();
-  }
-  const strippedTriple = ALL_TARGET_TRIPLES.reduce(
-    (value2, targetTriple) => value2.replace(new RegExp(`-${targetTriple}$`), ""),
-    value
-  );
-  if (strippedTriple !== value) {
-    return some(strippedTriple);
-  }
-  const strippedDuple = TARGET_DUPLES.reduce(
-    (value2, duple) => value2.replace(new RegExp(`-${duple}$`), ""),
-    value
-  );
-  if (strippedDuple !== value) {
-    return some(strippedDuple);
-  }
-  return some(value);
-}
-
-// src/types.ts
-function isExactSemanticVersion(value) {
-  const regex2 = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
-  return regex2.test(value);
-}
-
-// src/fetch.ts
-function containsExactTag(tags) {
-  if (tags === void 0) {
-    return void 0;
-  }
-  return tags.find(isExactSemanticVersion);
-}
-function semanticVersionTagReducer(givenTag) {
-  const versionsBySha = {};
-  let givenTagSha = none();
-  return function reducer(tag) {
-    const sha = tag.commit.sha;
-    const version = tag.name;
-    if (version === givenTag) {
-      givenTagSha = some(sha);
-      const maybeExactTag = containsExactTag(versionsBySha[sha]);
-      if (maybeExactTag !== void 0) {
-        return some(maybeExactTag);
-      }
-    }
-    if (!isExactSemanticVersion(version)) {
-      return none();
-    }
-    if (isEqual(givenTagSha, sha)) {
-      return some(version);
-    }
-    const associatedVersions = versionsBySha[sha];
-    if (associatedVersions === void 0) {
-      versionsBySha[sha] = [version];
-    } else {
-      associatedVersions.push(version);
-    }
-    return none();
-  };
-}
-async function findExactSemanticVersionTag(octokit, slug, target) {
-  if (isExactSemanticVersion(target)) {
-    return target;
-  }
-  const reducer = semanticVersionTagReducer(target);
-  for await (const response of octokit.paginate.iterator(
-    octokit.rest.repos.listTags,
-    {
-      owner: slug.owner,
-      repo: slug.repository,
-      per_page: 100
-    }
-  )) {
-    for (const tag of response.data) {
-      const maybeExactTag = reducer(tag);
-      if (isSome(maybeExactTag)) {
-        return maybeExactTag.value;
-      }
-    }
-  }
-  throw new Error(
-    `Expected to find an exact semantic version tag matching ${target} for ${slug.owner}/${slug.repository}`
-  );
-}
-function findMatchingReleaseAssetMetadata(releaseMetadata, slug, binaryName, tag, targetTriple, targetDuple) {
-  if (isSome(binaryName)) {
-    const targetLabelTraditional = `${binaryName.value}-${targetTriple}`;
-    const targetLabelDuple = `${binaryName.value}-${targetDuple}`;
-    const asset2 = releaseMetadata.data.assets.find((asset3) => {
-      if (typeof asset3.label === "string") {
-        if (asset3.label === targetLabelTraditional || asset3.label === targetLabelDuple) {
-          return true;
-        }
-      }
-      if (typeof asset3.name === "string") {
-        if (asset3.name === targetLabelTraditional || asset3.name === targetLabelDuple) {
-          return true;
-        }
-      }
-      return false;
-    });
-    if (asset2 === void 0) {
-      throw new Error(
-        `Expected to find asset in release ${slug.owner}/${slug.repository}@${tag} with label or name ${targetLabelTraditional} or ${targetLabelDuple}`
-      );
-    }
-    return {
-      binaryName,
-      url: asset2.url
-    };
-  }
-  const matchingAssets = releaseMetadata.data.assets.filter((asset2) => {
-    if (typeof asset2.label === "string") {
-      if (asset2.label.endsWith(targetTriple) || asset2.label.endsWith(targetDuple)) {
-        return true;
-      }
-    }
-    if (typeof asset2.name === "string") {
-      if (asset2.name.endsWith(targetTriple) || asset2.name.endsWith(targetDuple)) {
-        return true;
-      }
-    }
-    return false;
-  });
-  if (matchingAssets.length === 0) {
-    throw new Error(
-      `Expected to find asset in release ${slug.owner}/${slug.repository}@${tag} with label or name ending in ${targetTriple} or ${targetDuple}`
-    );
-  }
-  if (matchingAssets.length > 1) {
-    throw new Error(
-      `Ambiguous targets: expected to find a single asset in release ${slug.owner}/${slug.repository}@${tag} matching target triple ${targetTriple} or target duple ${targetDuple}, but found ${matchingAssets.length}.
-
-To resolve, specify the desired binary with the target format ${slug.owner}/${slug.repository}/<binary-name>@${tag}`
-    );
-  }
-  const asset = matchingAssets.shift();
-  let matchField;
-  if (typeof asset.label === "string" && (asset.label.endsWith(targetTriple) || asset.label.endsWith(targetDuple))) {
-    matchField = asset.label;
-  } else {
-    matchField = asset.name;
-  }
-  const targetName = stripTargetTriple(matchField);
-  return {
-    binaryName: targetName,
-    url: asset.url
-  };
-}
-async function fetchReleaseAssetMetadataFromTag(octokit, slug, binaryName, tag, targetTriple, targetDuple) {
-  const releaseMetadata = await octokit.rest.repos.getReleaseByTag({
-    owner: slug.owner,
-    repo: slug.repository,
-    tag
-  });
-  return findMatchingReleaseAssetMetadata(
-    releaseMetadata,
-    slug,
-    binaryName,
-    tag,
-    targetTriple,
-    targetDuple
-  );
-}
-
 // src/index.ts
-function getDestinationDirectory(storageDirectory, slug, tag, platform2, architecture) {
-  return path.join(
-    storageDirectory,
-    slug.owner.toLowerCase(),
-    slug.repository.toLowerCase(),
-    tag,
-    `${platform2}-${architecture}`
-  );
+function deduplicate(targets) {
+  const seen = /* @__PURE__ */ new Set();
+  const unique = [];
+  for (const target of targets) {
+    const binaryName = isSome(target.binaryName) ? target.binaryName.value : "";
+    const key = `${target.slug.owner}/${target.slug.repository}/${binaryName}@${target.tag}`;
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    unique.push(target);
+  }
+  return unique;
 }
-async function installGitHubReleaseBinary(octokit, targetRelease, storageDirectory, token, ignoreExisting) {
-  const currentArch = (0, import_node_os.arch)();
-  const currentPlatform = (0, import_node_os.platform)();
-  const targetTriple = getTargetTriple(currentArch, currentPlatform);
-  const targetDuple = getTargetDuple(currentArch, currentPlatform);
-  const releaseTag = await findExactSemanticVersionTag(
-    octokit,
-    targetRelease.slug,
-    targetRelease.tag
-  );
-  const destinationDirectory = getDestinationDirectory(
-    storageDirectory,
-    targetRelease.slug,
-    releaseTag,
-    currentPlatform,
-    currentArch
-  );
-  const releaseAsset = await fetchReleaseAssetMetadataFromTag(
-    octokit,
-    targetRelease.slug,
-    targetRelease.binaryName,
-    releaseTag,
-    targetTriple,
-    targetDuple
-  );
-  const destinationBasename = unwrapOrDefault(
-    releaseAsset.binaryName,
-    targetRelease.slug.repository
-  );
-  const destinationFilename = path.join(
-    destinationDirectory,
-    destinationBasename
-  );
-  fs.mkdirSync(destinationDirectory, { recursive: true });
-  if (fs.existsSync(destinationFilename)) {
-    if (ignoreExisting) {
-      core2.info(`Binary already exists at ${destinationFilename}, ignoring and leaving system as-is`);
-      core2.addPath(destinationDirectory);
-      return;
-    }
-  }
-  await tc.downloadTool(
-    releaseAsset.url,
-    destinationFilename,
-    `token ${token}`,
-    { accept: "application/octet-stream" }
-  );
-  if (isSome(targetRelease.checksum)) {
-    const fileBuffer = fs.readFileSync(destinationFilename);
-    const hash = (0, import_node_crypto.createHash)("sha256");
-    hash.update(fileBuffer);
-    const calculatedChecksum = hash.digest("hex");
-    const expectedChecksum = targetRelease.checksum.value;
-    if (calculatedChecksum !== expectedChecksum) {
-      const target = `${targetRelease.slug}@${targetRelease.tag}:sha256-${expectedChecksum}`;
-      core2.error(
-        `Expected checksum ${expectedChecksum}, but got ${calculatedChecksum}`
-      );
-      throw new Error(`Unexpected checksum for ${target}`);
+async function buildReleasePlans(octokit, resolvedTargets, options) {
+  const groups2 = /* @__PURE__ */ new Map();
+  for (const { target, releaseTag } of resolvedTargets) {
+    const key = `${target.slug.owner.toLowerCase()}/${target.slug.repository.toLowerCase()}@${releaseTag}`;
+    const group = groups2.get(key);
+    if (group === void 0) {
+      groups2.set(key, { slug: target.slug, releaseTag, targets: [target] });
     } else {
-      core2.debug(
-        `Calculated checksum ${calculatedChecksum} matches expected checksum ${expectedChecksum}`
-      );
+      group.targets.push(target);
     }
   }
-  fs.chmodSync(destinationFilename, "755");
-  core2.addPath(destinationDirectory);
+  const plans = [];
+  for (const group of Array.from(groups2.values())) {
+    const metadata = await octokit.rest.repos.getReleaseByTag({
+      owner: group.slug.owner,
+      repo: group.slug.repository,
+      tag: group.releaseTag
+    });
+    const assets = group.targets.map((target) => {
+      const releaseAsset = findMatchingReleaseAssetMetadata(
+        metadata,
+        group.slug,
+        target.binaryName,
+        group.releaseTag,
+        options.targetTriple,
+        options.targetDuple
+      );
+      const destinationBasename = unwrapOrDefault(
+        releaseAsset.binaryName,
+        group.slug.repository
+      );
+      const destinationDirectory = path2.join(
+        options.storageDirectory,
+        group.slug.owner.toLowerCase(),
+        group.slug.repository.toLowerCase(),
+        group.releaseTag,
+        `${options.currentPlatform}-${options.currentArch}`
+      );
+      return {
+        assetName: releaseAsset.assetName,
+        url: releaseAsset.url,
+        explicitChecksum: isSome(target.checksum) ? target.checksum.value.toLowerCase() : void 0,
+        destinationDirectory,
+        destinationFilename: path2.join(
+          destinationDirectory,
+          destinationBasename
+        )
+      };
+    });
+    let checksumManifest;
+    if (isSome(options.checksumManifest)) {
+      const name = options.checksumManifest.value;
+      const manifest = metadata.data.assets.find(
+        (asset) => asset.name === name
+      );
+      if (manifest === void 0) {
+        throw new Error(
+          `Expected release ${group.slug.owner}/${group.slug.repository}@${group.releaseTag} to contain checksum manifest asset ${name}`
+        );
+      }
+      checksumManifest = { name, url: manifest.url };
+    }
+    plans.push({
+      releaseTag: group.releaseTag,
+      checksumManifest,
+      assets
+    });
+  }
+  return plans;
 }
 async function main() {
   const maybeToken = parseToken(
@@ -10307,33 +10392,75 @@ async function main() {
   );
   const maybeTargetReleases = parseTargetReleases(core2.getInput("targets"));
   const maybeHomeDirectory = parseEnvironmentVariable("HOME");
-  const ignoreExisting = core2.getBooleanInput("ignore-existing-binary");
-  const errors = [maybeToken, maybeTargetReleases, maybeHomeDirectory].flatMap(
-    getErrors
+  const maybeChecksumManifest = parseChecksumManifest(
+    core2.getInput("checksum-manifest")
   );
+  const ignoreExisting = core2.getBooleanInput("ignore-existing-binary");
+  const errors = [
+    maybeToken,
+    maybeTargetReleases,
+    maybeHomeDirectory,
+    maybeChecksumManifest
+  ].flatMap(getErrors);
   if (errors.length > 0) {
     errors.forEach((error3) => core2.error(error3));
     throw new Error("Invalid inputs");
   }
   const token = unwrap(maybeToken);
-  const targetReleases = unwrap(maybeTargetReleases);
+  const targetReleases = deduplicate(unwrap(maybeTargetReleases));
   const homeDirectory = unwrap(maybeHomeDirectory);
-  const storageDirectory = path.join(
+  const checksumManifest = unwrap(maybeChecksumManifest);
+  const storageDirectory = path2.join(
     homeDirectory,
     ".install-github-release-binary",
     "bin"
   );
   const octokit = getOctokit(token);
-  await Promise.all(
-    targetReleases.map(
-      (targetRelease) => installGitHubReleaseBinary(
+  const currentArch = (0, import_node_os.arch)();
+  const currentPlatform = (0, import_node_os.platform)();
+  const resolvedTargets = await Promise.all(
+    targetReleases.map(async (target) => ({
+      target,
+      releaseTag: await findExactSemanticVersionTag(
         octokit,
-        targetRelease,
-        storageDirectory,
-        token,
-        ignoreExisting
+        target.slug,
+        target.tag
       )
-    )
+    }))
   );
+  const plans = await buildReleasePlans(octokit, resolvedTargets, {
+    storageDirectory,
+    currentPlatform,
+    currentArch,
+    targetTriple: getTargetTriple(currentArch, currentPlatform),
+    targetDuple: getTargetDuple(currentArch, currentPlatform),
+    checksumManifest
+  });
+  const stagingDirectory = fs.mkdtempSync(
+    path2.join(os.tmpdir(), "install-github-release-binary-")
+  );
+  try {
+    await installReleasePlans(
+      plans,
+      { stagingDirectory, ignoreExisting },
+      {
+        download: async (url, destination) => {
+          await tc.downloadTool(url, destination, `token ${token}`, {
+            accept: "application/octet-stream"
+          });
+        },
+        readFile: (filename) => fs.readFileSync(filename, "utf8"),
+        hashFile,
+        fileExists: (filename) => fs.existsSync(filename),
+        mkdir: (directory) => fs.mkdirSync(directory, { recursive: true }),
+        copyFile: (source, destination) => fs.copyFileSync(source, destination),
+        chmod: (filename, mode) => fs.chmodSync(filename, mode),
+        addPath: (directory) => core2.addPath(directory),
+        info: (message) => core2.info(message)
+      }
+    );
+  } finally {
+    fs.rmSync(stagingDirectory, { recursive: true, force: true });
+  }
 }
 main();
