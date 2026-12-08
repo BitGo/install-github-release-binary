@@ -10,6 +10,10 @@ inputs:
   targets:
     description: Whitespace separated list of target GitHub Releases in format {owner}/{repository}@{tag}
     required: true
+  checksum-manifest:
+    description: Name of a sha256sum-format checksum asset in each release (for example SHA256SUMS.txt). When set, every requested asset must have exactly one entry and is verified before any binary is installed.
+    required: false
+    default: ""
   token:
     description: GitHub access token or a Personal Access Token with 'repo' scope
     default: ${{ github.token }}

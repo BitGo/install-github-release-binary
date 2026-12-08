@@ -63,12 +63,25 @@ Install a binary from a release with multiple binaries available:
       EricCrosson/future-tools/flux-capacitor@v1
 ```
 
+Verify every asset against the release's checksum manifest:
+
+```yaml
+- name: Install verified binaries
+  uses: EricCrosson/install-github-release-binary@v2
+  with:
+    targets: |
+      BitGo/build-system/get-release-context@v7
+      BitGo/build-system/prune-docker-images@v7
+    checksum-manifest: SHA256SUMS.txt
+```
+
 ## Inputs
 
-| Input Parameter | Required | Description                                                                                                         |
-| :-------------: | :------: | ------------------------------------------------------------------------------------------------------------------- |
-|     targets     |   true   | Whitespace separated list of target GitHub Releases in format `{owner}/{repository}@{version}`. [Details](#targets) |
-|      token      |  false   | GitHub token for REST requests. Defaults to `${{ github.token }}`. [Details](#token)                                |
+|  Input Parameter  | Required | Description                                                                                                            |
+| :---------------: | :------: | ---------------------------------------------------------------------------------------------------------------------- |
+|      targets      |   true   | Whitespace separated list of target GitHub Releases in format `{owner}/{repository}@{version}`. [Details](#targets)    |
+| checksum-manifest |  false   | Asset name of a sha256sum-format manifest in each release, for example `SHA256SUMS.txt`. [Details](#checksum-manifest) |
+|       token       |  false   | GitHub token for REST requests. Defaults to `${{ github.token }}`. [Details](#token)                                   |
 
 #### targets
 
@@ -89,6 +102,22 @@ Examples:
 - `EricCrosson/future-tools/flux-capacitor@v1`
 
 [semantic version number]: https://semver.org/
+
+#### checksum-manifest
+
+Name of a checksum asset published in the same release as the binaries.
+The asset must use the [sha256sum] line format:
+
+```
+<64 hex characters><space><space or *><file name>
+```
+
+When this input is set, each requested asset must have exactly one entry in
+the manifest, matched by exact file name. Every downloaded asset is verified
+before any binary is installed or added to `PATH`; a missing, ambiguous, or
+mismatched entry fails the step and leaves the runner unchanged.
+
+[sha256sum]: https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html
 
 #### token
 
